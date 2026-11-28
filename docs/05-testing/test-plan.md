@@ -4,7 +4,7 @@ Purpose: say how each requirement is shown to be met.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; TC-1 to TC-9 and ST-1, ST-3, ST-5 to ST-9 automated | 0.4 | 2026-11-28 |
+| Draft; TC-1 to TC-9, TC-14 to TC-17 and ST-1, ST-3, ST-5 to ST-12 (ST-10 in part) automated | 0.5 | 2026-11-28 |
 
 ## 1. Levels
 
@@ -29,8 +29,11 @@ Purpose: say how each requirement is shown to be met.
 | ST-1, ST-3 in real browsers, with revision memory across page loads | `apps/demo/e2e/trust.spec.ts` | `npm run test:e2e` |
 | ST-7, ST-8 | `packages/web/test/player.test.ts`, `apps/demo/e2e/demo.spec.ts` | both |
 | TC-8, TC-9 | `packages/fingerprint/test` (PDQ against reference vectors, bars, block format, coverage); `apps/demo/e2e/fingerprint.spec.ts` in three engines | both |
+| TC-14 to TC-17, ST-11, ST-12 | `services/registry/test`, against Postgres running inside Node | `npm test` |
+| TC-15, TC-16 from real browsers across origins | `apps/demo/e2e/registry.spec.ts`; starts a local registry | `npm run test:e2e` |
+| ST-10, for the update check only | `packages/web/test/trust.test.ts` | `npm test` |
 
-ST-3's revocation part and ST-12 use a stand-in for the registry until sprint 3.
+None of the registry tests has run against Neon yet.
 
 TC-1 covers FR-1 only so far; its FR-24 part belongs to recovery (M5). Browser tests run in Chrome and in Playwright's Firefox and WebKit builds (`RIMP_E2E_BROWSERS=chrome,firefox,webkit`). Safari itself and a screen reader have not been tried.
 

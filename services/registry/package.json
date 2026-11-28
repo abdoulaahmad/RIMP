@@ -1,0 +1,12 @@
+{
+  "name": "@rimp/registry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "dev": "node scripts/dev-server.ts",
+    "admin": "node scripts/admin.ts"
+  },
+  "dependencies": { "@rimp/core": "*", "@rimp/fingerprint": "*", "@rimp/spec": "*", "@rimp/trust": "*" }
+}

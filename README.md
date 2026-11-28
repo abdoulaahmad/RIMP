@@ -2,7 +2,7 @@
 
 RIMP is a proposed open interaction layer for existing video and image formats. It attaches clickable regions and time intervals to media, and aims to recover those interactions, signed by their publisher, after a platform strips the file's metadata.
 
-**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestones M1 to M3 are built: a player that shows a manifest's hotspots over a paused video, only when the manifest is signed by a publisher key the page trusts; and fingerprinting of video frames in the browser. The registry and recovery, which use the fingerprints, are not built yet.
+**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestones M1 to M3 are built: a player that shows a manifest's hotspots over a paused video, only when the manifest is signed by a publisher key the page trusts; and fingerprinting of video frames in the browser. A registry that stores and finds them runs locally and is not yet deployed. Recovery of a stripped video's manifest, which ties these together in the player, is not built yet.
 
 ## Running it
 
@@ -23,6 +23,8 @@ npm run test:e2e   # browser tests; uses the installed Chrome
 | `packages/fingerprint` | PDQ, black-bar removal, the fingerprint block, frame sampling in the browser |
 | `packages/web` | The player for an HTML video element |
 | `spec` | The protocol specification |
+| `packages/recovery` | The player's registry client |
+| `services/registry` | The registry: HTTP interface over Postgres |
 | `apps/demo` | Demo page with a generated trailer |
 | `tools` | Scripts that generate the fixtures and the trailer |
 | `spike` | The throwaway feasibility measurement (M0) |

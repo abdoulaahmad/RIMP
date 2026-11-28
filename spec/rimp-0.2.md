@@ -4,7 +4,7 @@ Specification, version 0.2, working draft.
 
 | Status | Date |
 | --- | --- |
-| Draft. Sections 3 to 10 are implemented and tested. Sections 11 and 12 are placeholders. | 2026-11-28 |
+| Draft. Sections 3 to 11 are implemented and tested. Section 12 is a placeholder. | 2026-11-28 |
 
 This document is written for anyone implementing a RIMP player, publishing tool or registry. It does not depend on the reference implementation in this repository. Where the two disagree, that is a defect in one of them and should be reported.
 
@@ -214,7 +214,7 @@ A publisher withdraws a manifest by signing a higher revision. To remove every i
 When the network is available, a player SHOULD ask the registry whether a newer revision exists or the manifest has been revoked.
 
 - A newer envelope is verified as in section 6.2. It replaces the current manifest only if it is for the same publisher and `mediaId` and has a higher revision.
-- A report of revocation stops the manifest being used. A dishonest registry can therefore suppress interactions; it cannot create or alter them.
+- A report that the held revision is revoked stops it being used, unless a valid newer revision was obtained in the same check, which is used instead. A dishonest registry can therefore suppress interactions; it cannot create or alter them.
 - If the check fails or times out, the player continues with the manifest it holds.
 
 The registry interface for this is in section 11.
@@ -290,7 +290,65 @@ The block travels beside the envelope. A verifier that uses the block MUST check
 
 ## 11. Registry interface
 
-*To be specified in sprint 3.* Drafted in `docs/03-design/api-spec.md`.
+A registry stores envelopes and fingerprints and answers lookups. It is operated by or for a publisher, at an address the host lists in its trust policy. It is not trusted: nothing it returns is acted on until a signature verifies (section 6.2).
+
+All paths begin with `/v1`. Bodies are JSON in UTF-8 unless stated. Binary values in JSON are unpadded base64url. Errors are `{ "error": { "code": "...", "message": "..." } }` with a matching status. In a path, a media ID is the bare UUID; the `urn:uuid:` form is also accepted.
+
+### 11.1 Endpoints a player calls
+
+These MUST be callable from any web origin (`Access-Control-Allow-Origin: *`, including on the preflight and on errors) and MUST NOT use cookies.
+
+**`POST /v1/resolve`**: candidates for a set of frame descriptors.
+
+```json
+{ "algorithm": "pdq-256", "publishers": ["example.org"], "descriptors": [{ "t": 1500, "hash": "<32 bytes>" }] }
+```
+
+- At most 32 descriptors; more is refused with 413. `t` is the time in the received video, in integer milliseconds.
+- `publishers` is optional. When present, only those publishers' media is searched. A player MUST send the publishers from its trust policy and MUST discard any candidate naming another.
+
+```json
+{ "candidates": [{ "mediaId": "urn:uuid:...", "publisher": "example.org", "latestRevision": 3,
+                   "anchors": [{ "t": 1500, "refT": 6500, "distance": 12 }] }] }
+```
+
+- An anchor says the received frame at `t` is within `distance` bits (31 or fewer) of the reference frame at `refT`.
+- A registry returns at most 5 candidates and 64 anchors per candidate. It keeps the closest anchors for each sample in turn, so that a video of still screens, where one sample matches many reference times, does not let one sample crowd out the others.
+- Media with no revision that is both unrevoked and unexpired is not returned. `latestRevision` is the highest such revision.
+- No match is `200` with an empty list.
+- A registry does not decide identity. Anchors are hints; the player decides, using the signed fingerprint (section 12).
+
+**`GET /v1/manifests/{mediaId}`**: `{ "mediaId", "latestRevision", "revokedRevisions": [1] }`. Unsigned, and therefore a hint (section 8.4).
+
+**`GET /v1/manifests/{mediaId}/{revision}`**: `{ "envelope": "<compact JWS>", "revoked": false }`. The envelope is returned exactly as registered.
+
+**`GET /v1/media/{mediaId}/fingerprint`**: the fingerprint block (section 10.5) as `application/octet-stream`, exactly as registered. It never changes for a media ID.
+
+**`GET /v1/publishers/{domain}/keys`**: `{ "keys": [{ "kid", "publicKey", "validFrom", "validUntil", "revokedAt" }] }`. For discovery only. A player MUST NOT trust a key because a registry lists it.
+
+Unknown media, revisions and publishers are `404`.
+
+### 11.2 Endpoints a publisher calls
+
+These carry `Authorization: Bearer <token>`. A registry stores only a digest of each token. From a browser they are callable only from origins the operator lists.
+
+**`POST /v1/media`** with `{ "envelope": "...", "fingerprint": "<block>" }`. A registry MUST check, in order, and store nothing unless all pass:
+
+1. The token is valid (`401` if not) and belongs to the publisher named in the manifest (`403`).
+2. The envelope's `kid` is a key of that publisher that is within its validity and not revoked, and the signature verifies (`400`).
+3. The manifest is valid (section 3.3), is not expired, and the envelope carries a fingerprint summary (`400`).
+4. The block is well-formed, its SHA-256 digest and record count equal the signed values, and no record lies beyond the video's duration (`400`).
+5. If the media ID exists: it belongs to the same publisher (`403`), the block is byte-for-byte the stored one (`409`), and the revision is higher than every stored revision (`409`).
+
+Success is `201` with `{ "mediaId", "revision" }`. An oversized envelope or block is `413`. Stored revisions are never altered or removed; a new revision is a new record.
+
+**`POST /v1/manifests/{mediaId}/{revision}/revoke`** and **`POST /v1/publishers/{domain}/keys/{kid}/revoke`** mark a revision or a key as revoked. The token must belong to the owning publisher (`403` otherwise). A revoked key can no longer register.
+
+### 11.3 Limits and privacy
+
+- A registry MUST limit request rate per client and, for publisher endpoints, per token, answering `429` with `Retry-After` when exceeded. The reference implementation allows 60 resolve requests and 10 publisher requests a minute.
+- A registry MUST NOT record descriptor queries against the identity of the caller. The reference implementation writes no request log, and keeps its rate counters under a salted hash of the client address, discarded after ten minutes.
+- A fingerprint block is at most 1 MB.
 
 ## 12. Recovery
 
@@ -311,6 +369,7 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 6.3, 8.2 to 8.4, 9 | `packages/web/test`; `apps/demo/e2e` |
 | 10.1 step 4 | `packages/fingerprint/test/pdq.test.ts`: 36 images hashed bit for bit as the reference implementation does |
 | 10.1 to 10.6 | `packages/fingerprint/test/frame-block.test.ts`; `apps/demo/e2e/fingerprint.spec.ts` in three browser engines |
+| 11 | `services/registry/test`; `apps/demo/e2e/registry.spec.ts`, browser to registry across origins |
 
 ## 14. Security considerations
 
@@ -326,3 +385,4 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | --- | --- |
 | 0.2 draft, 2026-11-28 | First standalone specification: manifest, actions, envelope, trust, action rules, revisions, presentation. Supersedes the whitepaper draft 0.1 for these topics. |
 | 0.2 draft, 2026-11-28 | Section 10 added: fingerprint computation, block format and binding. |
+| 0.2 draft, 2026-11-28 | Section 11 added: registry interface. In section 8.4, a valid newer revision now takes precedence over a report that the held one is revoked. |

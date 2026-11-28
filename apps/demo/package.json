@@ -10,5 +10,5 @@
     "test:e2e": "playwright test"
   },
   "dependencies": { "@rimp/web": "*" },
-  "devDependencies": { "@rimp/fingerprint": "*", "@rimp/trust": "*" }
+  "devDependencies": { "@rimp/fingerprint": "*", "@rimp/recovery": "*", "@rimp/trust": "*" }
 }

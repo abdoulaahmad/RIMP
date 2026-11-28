@@ -29,6 +29,7 @@ import {
   type RevisionStore,
   type TrustPolicy,
 } from "@rimp/trust";
+import { createRegistryClient, registryUpdateSource } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
 import { ensureStyles } from "./styles.ts";
@@ -42,9 +43,10 @@ export interface UpdateInfo {
 }
 
 /**
- * Asks whether a newer revision or a revocation exists. The registry client
- * supplies this from sprint 3. A failure or timeout counts as "no network"
- * and playback continues with the manifest in hand.
+ * Asks whether a newer revision or a revocation exists. By default the player
+ * asks the registries the trust policy lists for the manifest's publisher, and
+ * no others. A failure or timeout counts as "no network" and playback
+ * continues with the manifest in hand.
  */
 export type UpdateSource = (current: { mediaId: string; publisher: string; revision: number }) => Promise<UpdateInfo | undefined>;
 
@@ -57,6 +59,7 @@ export interface RimpOptions {
   envelope?: string;
   /** Where accepted revisions are remembered. Defaults to IndexedDB. */
   revisions?: RevisionStore;
+  /** Replaces the default lookup. For tests, or a host with its own source. */
   updates?: UpdateSource;
   /**
    * DEVELOPMENT ONLY. Accept an unsigned manifest from `manifestUrl` or
@@ -123,14 +126,18 @@ async function checkForUpdate(
     return undefined;
   }
   if (!info) return undefined;
-  if (info.revoked) return { revoked: true };
-  if (typeof info.envelope !== "string") return undefined;
-  const newer = await verifyEnvelope(info.envelope, policy);
-  // A newer envelope counts only if it verifies and is the same publisher's manifest for the same media.
-  if (!newer.ok) return undefined;
-  const m = newer.manifest;
-  if (m.mediaId !== current.mediaId || m.publisher !== current.publisher || m.revision <= current.revision) return undefined;
-  return { manifest: m, skipped: newer.skipped };
+  if (typeof info.envelope === "string") {
+    const newer = await verifyEnvelope(info.envelope, policy);
+    // A newer envelope counts only if it verifies and is the same publisher's manifest for the same media.
+    if (newer.ok) {
+      const m = newer.manifest;
+      if (m.mediaId === current.mediaId && m.publisher === current.publisher && m.revision > current.revision) {
+        return { manifest: m, skipped: newer.skipped };
+      }
+    }
+  }
+  // No valid newer revision. If the one in hand is reported revoked, it is not used.
+  return info.revoked ? { revoked: true } : undefined;
 }
 
 async function loadSigned(options: RimpOptions): Promise<Loaded> {
@@ -151,8 +158,21 @@ async function loadSigned(options: RimpOptions): Promise<Loaded> {
   if (!verified.ok) return { ok: false, reason: verified.message };
   let { manifest, skipped } = verified;
 
-  if (options.updates) {
-    const update = await checkForUpdate(options.updates, policy, manifest);
+  let updates = options.updates;
+  if (!updates) {
+    // Only registries the host listed for this publisher are ever contacted (NFR-6).
+    const registries = policy.publishers.get(manifest.publisher)?.registries ?? [];
+    const clients = registries.flatMap((url) => {
+      try {
+        return [createRegistryClient(url, options.fetch ? { fetch: options.fetch } : {})];
+      } catch {
+        return [];
+      }
+    });
+    if (clients.length > 0) updates = registryUpdateSource(clients);
+  }
+  if (updates) {
+    const update = await checkForUpdate(updates, policy, manifest);
     if (update && "revoked" in update) return { ok: false, reason: "the manifest has been revoked" };
     if (update) ({ manifest, skipped } = update);
   }

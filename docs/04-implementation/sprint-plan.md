@@ -224,3 +224,33 @@ The sprint is in two parts. Part A needs nothing from the project owner and can 
 ### Out of scope for this sprint
 
 Publisher sign-up and an administration interface (deferred in the API specification); the pgvector index; the player's offset voting and verification of candidates, which are sprint 4.
+
+### Sprint 3, part A (2026-11-28): Registry, built and tested locally
+
+Awaiting the project owner's review. Part B (deployment) has not started; it needs the Vercel projects and the Neon database.
+
+| Item | Result |
+| --- | --- |
+| S3-1 Migrations | Done. Plain SQL with a runner; safe to run twice |
+| S3-2 Registry core | Done. One function from request to response; no hosting code involved in tests |
+| S3-3 Registration | Done. Each of the five checks and each status code has a test |
+| S3-4 Resolve | Done. Exact scan in SQL; closest anchors kept per sample |
+| S3-5 Fetch endpoints | Done. Envelope and fingerprint come back byte for byte |
+| S3-6 Limits | Done. Size, count and rate limits, with 413 and 429 |
+| S3-7 Revocation | Done, for revisions and for keys. A key-revocation endpoint was added, since the API specification had none |
+| S3-8 Cross-origin rules | Done, and exercised for real: browser on one origin, registry on another |
+| S3-9 Registry client | Done. The player now asks the registries in its trust policy for newer revisions and revocations by default, and nothing else. This completes FR-13 from sprint 1, on local evidence |
+| S3-10 Operator tool | Done. `npm run admin -w @rimp/registry`; the trailer registers with `node tools/register-trailer.mjs` |
+| S3-11 Specification | Section 11 written |
+
+**Demonstration, run locally in three browser engines:** the trimmed 426 by 240 copy of the trailer was sampled in the browser and resolved against a local registry on another origin. The registry returned the trailer alone, and all 12 samples had an anchor at the true offset. The padded copy was found at offset zero. A different video returned no candidate.
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Registry answer time, local, 48 stored descriptors | 22 ms | 239 ms | 35 ms |
+
+- **Tests:** 336 unit tests, including 62 for the registry against Postgres running inside Node; 78 browser tests (26 in each of three engines).
+- **Found along the way:** the trailer's scenes are nearly still, so one sample matches several reference times and several offsets gather support. Keeping the globally closest anchors let a few samples crowd out the rest; the registry now keeps the closest per sample. Choosing the offset remains the player's job, and since the player fetches the whole signed fingerprint anyway, sprint 4 should vote against that, using the registry's anchors only to pick candidates.
+- **Changed from the design:** the player prefers a valid newer revision over a report that its current one is revoked; previously a revocation report ended the check.
+- **Not shown:** anything on Vercel or Neon; search time at a realistic size (48 descriptors is tiny); behaviour under concurrent registrations beyond the uniqueness rule.
+- **Carried forward:** part B.

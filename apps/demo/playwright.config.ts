@@ -18,9 +18,25 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5173", viewport: { width: 1000, height: 900 } },
   projects: browsers.map((b) => projects[b as keyof typeof projects]),
   // The development server is used so that the test harness page in e2e/ is served too.
-  webServer: {
-    command: "npm run dev -- --port 5173 --strictPort",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "npm run dev -- --port 5173 --strictPort",
+      url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // A local registry on another origin, with an empty in-memory database and the demo publisher.
+      command: "npm run dev -w @rimp/registry",
+      cwd: "../..",
+      url: "http://localhost:8787/v1/publishers/example.org/keys",
+      reuseExistingServer: !process.env.CI,
+      env: {
+        PORT: "8787",
+        REGISTRY_DATA: "memory",
+        REGISTRY_SEED_DEMO: "1",
+        REGISTRY_DEV_TOKEN: "rimp_local_development_token_only_0000",
+        REGISTRY_NO_LIMITS: "1",
+      },
+    },
+  ],
 });

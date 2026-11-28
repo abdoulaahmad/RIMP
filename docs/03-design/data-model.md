@@ -4,7 +4,7 @@ Purpose: define the manifest, the signed envelope, the fingerprint format and th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.2 | 2026-11-28 |
+| Approved | 1.3 | 2026-11-28 |
 
 All formats here are proposals. Field names and sizes are fixed at design review, then recorded as fixtures in `packages/spec`.
 
@@ -134,7 +134,9 @@ Records are in strictly increasing order of time, and low-quality records are le
 
 ## 4. Registry database (Neon Postgres)
 
-Draft schema. The `bit(256)` column works with a plain Hamming scan and, later, with a pgvector HNSW index.
+The schema as built is `services/registry/migrations/001_init.sql`; the listing below is the design draft it came from. Differences, settled in sprint 3: the pgvector extension is not created (decision D19); a publisher's `id` is its domain, so there is no separate `domain` column; and two tables were added, `publisher_tokens` (a SHA-256 digest per registration token) and `rate_limits` (request counters under a salted hash).
+
+The `bit(256)` column works with a plain Hamming scan and, later, with a pgvector HNSW index.
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;

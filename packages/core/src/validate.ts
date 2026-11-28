@@ -41,12 +41,12 @@ export type ParseResult =
   | { ok: false; error: ManifestError };
 
 class Invalid extends Error {
-  constructor(
-    readonly code: ManifestErrorCode,
-    readonly path: string,
-    message: string,
-  ) {
+  readonly code: ManifestErrorCode;
+  readonly path: string;
+  constructor(code: ManifestErrorCode, path: string, message: string) {
     super(message);
+    this.code = code;
+    this.path = path;
   }
 }
 

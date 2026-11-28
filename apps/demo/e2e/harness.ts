@@ -3,6 +3,7 @@
 import { attachRimp, type RimpStatus } from "@rimp/web";
 import { encodeBase64Url, signEnvelope } from "@rimp/trust";
 import { fingerprintVideo, openFrameGrabber, sampleVideo, toHex } from "@rimp/fingerprint";
+import { createRegistryClient } from "@rimp/recovery";
 
 export interface Scenario {
   /** Private key that signs the envelope. */
@@ -75,5 +76,18 @@ async function sample(src: string, count: number) {
   }
 }
 
-Object.assign(window, { run, fingerprint, sample });
+/** Sample a video and ask a registry what it is, as the player will for recovery. Only descriptors leave the page. */
+async function resolve(src: string, registry: string, publishers: string[]) {
+  const grabber = await openFrameGrabber(src);
+  try {
+    const sampled = await sampleVideo(grabber, 12);
+    const started = performance.now();
+    const candidates = await createRegistryClient(registry).resolve(sampled.descriptors, publishers);
+    return { samples: sampled.descriptors.length, candidates, sampleMs: sampled.timing.totalMs, resolveMs: performance.now() - started };
+  } finally {
+    grabber.close();
+  }
+}
+
+Object.assign(window, { run, fingerprint, sample, resolve });
 document.body.dataset.ready = "true";

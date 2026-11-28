@@ -3,7 +3,7 @@
  * The normative description is docs/03-design/data-model.md; the JSON Schema
  * in ../schema and the fixtures in ../fixtures are its machine-readable form.
  */
-import schema from "../schema/manifest.schema.json";
+import schema from "../schema/manifest.schema.json" with { type: "json" };
 
 export const manifestSchema: Record<string, unknown> = schema;
 

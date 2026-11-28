@@ -57,7 +57,9 @@ export function parseTrustPolicy(value: unknown): PolicyResult {
     }
     const registries: string[] = [];
     for (const r of Array.isArray(entry.registries) ? entry.registries : []) {
-      if (typeof r !== "string" || !/^https:\/\//.test(r) || !URL.canParse(r)) return bad(`${domain}: a registry must be an https address`);
+      // Plain http is accepted for a registry on this machine only, for development.
+      const local = typeof r === "string" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(r);
+      if (typeof r !== "string" || (!/^https:\/\//.test(r) && !local) || !URL.canParse(r)) return bad(`${domain}: a registry must be an https address`);
       registries.push(r);
     }
     publishers.set(domain, { keys, registries });

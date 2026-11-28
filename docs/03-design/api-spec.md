@@ -4,16 +4,16 @@ Purpose: define the registry's HTTP interface.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.0 | 2026-11-28 |
+| Approved | 1.1 | 2026-11-28 |
 
-These are proposed endpoints; none is implemented. All requests and responses are JSON over HTTPS unless stated. Binary values are base64url strings. Formats are in the [data model](data-model.md).
+These endpoints are implemented in `services/registry` and tested; they are not yet deployed. The normative statement is [the specification](../../spec/rimp-0.2.md), section 11. All requests and responses are JSON over HTTPS unless stated. Binary values are base64url strings. Formats are in the [data model](data-model.md).
 
 ## Common behaviour
 
 - **Versioning:** every path starts with `/v1`.
 - **CORS:** every endpoint a player calls, including `POST /v1/resolve` and its preflight request, allows any origin. Registration and revocation are called from the studio and allow the studio's origin. No endpoint uses cookies.
 - **Errors:** `{ "error": { "code": "string", "message": "string" } }` with a matching HTTP status.
-- **Rate limits:** per client address, and per publisher token for registration. Over the limit returns 429 with a `Retry-After` header. The limits themselves are set in M4.
+- **Rate limits:** per client address, and per publisher token for registration. Over the limit returns 429 with a `Retry-After` header. Per minute: 60 resolve requests, 10 publisher requests, 300 other reads (decision D19).
 - **Logging:** descriptor queries are not logged against client identity (NFR-6).
 
 ## POST /v1/media
@@ -135,6 +135,19 @@ This endpoint is for discovery and for learning of revocations. A player never t
 ## POST /v1/manifests/{mediaId}/{revision}/revoke
 
 Marks a revision as revoked. Authenticated as for registration. Requirement: FR-32.
+
+## POST /v1/publishers/{publisherId}/keys/{kid}/revoke
+
+Marks one of the publisher's own keys as revoked. Authenticated as for registration. Requirement: FR-32. Added in sprint 3: the requirement covered keys, but no endpoint had been specified.
+
+## Settled in sprint 3
+
+- A publisher's identifier in a path is its domain.
+- A media ID in a path is the bare UUID; the URN form is also accepted.
+- Resolve keeps the closest anchors per sample, up to 64 per candidate and 5 candidates.
+- Resolve leaves out media with no unrevoked, unexpired revision.
+- A manifest already expired, or a fingerprint record beyond the video's duration, is refused at registration with 400.
+- Another publisher's token used on an existing media ID is 403, not 409.
 
 ## Not in the MVP
 

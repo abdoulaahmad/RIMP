@@ -122,6 +122,39 @@ describe("revisions and expiry (FR-12, FR-13)", () => {
     }
   });
 
+  it("prefers a valid newer revision over a revocation of the one in hand", async () => {
+    const newer = await sign({ revision: 2 });
+    const status = await attach({ envelope: await sign(), updates: async () => ({ envelope: newer, revoked: true }) });
+    expect(status.state === "active" && status.manifest.revision).toBe(2);
+    const forged = await sign({ revision: 2 }, stranger);
+    const refused = await attach({ envelope: await sign(), updates: async () => ({ envelope: forged, revoked: true }) });
+    expect(refused).toEqual({ state: "inactive", reason: "the manifest has been revoked" });
+  });
+
+  it("asks only the registries the trust policy lists for the publisher, and nothing else (NFR-6, ST-10)", async () => {
+    const asked: string[] = [];
+    const newer = await sign({ revision: 4, interactions: [] });
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      asked.push(url);
+      if (url.endsWith("/v1/manifests/3f6c1c1e-0000-4000-8000-000000000000")) return Response.json({ mediaId: "x", latestRevision: 4, revokedRevisions: [] });
+      if (url.endsWith("/4")) return Response.json({ envelope: newer, revoked: false });
+      return new Response("", { status: 404 });
+    }) as typeof fetch;
+    const withRegistry = { ...policy, publishers: { "example.org": { ...policy.publishers["example.org"]!, registries: ["https://registry.example.org"] } } };
+    const status = await attach({ envelope: await sign(), trustPolicy: withRegistry, fetch: fetcher });
+    expect(status.state === "active" && status.manifest.revision).toBe(4);
+    expect(asked.length).toBe(2);
+    expect(asked.every((u) => u.startsWith("https://registry.example.org/v1/manifests/"))).toBe(true);
+  });
+
+  it("makes no request at all when the policy lists no registry", async () => {
+    let calls = 0;
+    const fetcher = (async () => { calls++; return new Response("", { status: 404 }); }) as typeof fetch;
+    expect((await attach({ envelope: await sign(), fetch: fetcher })).state).toBe("active");
+    expect(calls).toBe(0);
+  });
+
   it("carries on with the manifest in hand when the update check fails", async () => {
     const status = await attach({ envelope: await sign(), updates: async () => { throw new Error("offline"); } });
     expect(status.state).toBe("active");
