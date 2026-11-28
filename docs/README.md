@@ -10,8 +10,8 @@ Last updated: 2026-11-28
 | --- | --- | --- | --- | --- |
 | 1 | Planning | Agree why, what and for whom | [Project charter](01-planning/project-charter.md), [Risk register](01-planning/risk-register.md) | Approved 2026-11-28 |
 | 2 | Requirements | State what the MVP must do, testably | [Software requirements specification](02-requirements/srs.md) | Approved 2026-11-28 |
-| 3 | Design | Decide how it is built | [Architecture](03-design/architecture.md), [Data model](03-design/data-model.md), [API specification](03-design/api-spec.md), [Security design](03-design/security-design.md), [Decision log](03-design/decision-log.md), [Design review record](03-design/design-review-2026-11-28.md), [Spike report](03-design/spike-report-2026-11-28.md) | Reviewed 2026-11-28; spike reported in part, messaging-platform copies still to test |
-| 4 | Implementation | Build it, milestone by milestone | [Development plan](04-implementation/development-plan.md) | Not started |
+| 3 | Design | Decide how it is built | [Architecture](03-design/architecture.md), [Data model](03-design/data-model.md), [API specification](03-design/api-spec.md), [Security design](03-design/security-design.md), [Decision log](03-design/decision-log.md), [Design review record](03-design/design-review-2026-11-28.md), [Spike report](03-design/spike-report-2026-11-28.md) | Approved 2026-11-28 |
+| 4 | Implementation | Build it, milestone by milestone | [Development plan](04-implementation/development-plan.md) | In progress: M1 |
 | 5 | Testing | Show the requirements are met | [Test plan](05-testing/test-plan.md) | Plan drafted; no tests exist |
 | 6 | Deployment | Release it | [Deployment plan](06-deployment/deployment-plan.md) | Plan drafted; nothing deployed |
 | 7 | Maintenance | Keep it running | Runbook and support notes | To be written before the first public release |

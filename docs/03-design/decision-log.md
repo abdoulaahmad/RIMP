@@ -33,7 +33,7 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D4. Recognition by PDQ frame hashes with offset voting
 
-- **Date:** 2026-11-28. **Status:** provisional, pending the feasibility spike.
+- **Date:** 2026-11-28. **Status:** accepted for the MVP on 2026-11-28, after the feasibility spike (8 clips, 56 generated copies, 8 WhatsApp copies; see the spike report).
 - **Decision:** sample frames, hash with PDQ, match by Hamming distance, and vote on the time offset.
 - **Why:** it matches frame by frame, so trimmed clips work; the same hash serves images later; it is small enough for a browser.
 - **Alternatives:** whole-video hashes such as TMK+PDQF (poor for trimmed clips); learned copy-detection models (heavy in a browser); audio fingerprints (held as the fallback, since they tell similar screen recordings apart better).
@@ -99,7 +99,7 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D13. The player samples frames with a hidden second video element
 
-- **Date:** 2026-11-28 (design review). **Status:** provisional, pending the feasibility spike.
+- **Date:** 2026-11-28 (design review). **Status:** provisional. The spike decoded with FFmpeg and did not test browsers; seek timing is measured in M3.
 - **Decision:** a hidden, muted video element on the same source seeks to sample points; the studio uses the same sampler.
 - **Why:** it works in all three target browsers with no demuxer and does not disturb the visible playback.
 - **Alternatives:** capturing frames during normal playback (recovery would wait on viewing time); WebCodecs with a demuxer (faster, more code, held as the fallback).

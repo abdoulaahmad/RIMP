@@ -4,7 +4,7 @@ Purpose: describe the parts of the MVP, what each is responsible for, and how th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft | 0.1 | 2026-11-28 |
+| Approved | 1.0 | 2026-11-28 |
 
 Requirement IDs refer to the [SRS](../02-requirements/srs.md). Reasons for the main choices are in the [decision log](decision-log.md).
 

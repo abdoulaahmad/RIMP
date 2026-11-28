@@ -4,7 +4,7 @@ Purpose: define the manifest, the signed envelope, the fingerprint format and th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft | 0.1 | 2026-11-28 |
+| Approved | 1.0 | 2026-11-28 |
 
 All formats here are proposals. Field names and sizes are fixed at design review, then recorded as fixtures in `packages/spec`.
 

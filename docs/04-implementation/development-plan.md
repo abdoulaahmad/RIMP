@@ -63,9 +63,9 @@ A milestone slice is done when:
 | Item | Needed for | Status |
 | --- | --- | --- |
 | Node.js on the development machine | Everything from M1 | Installed: 26.13.1 (LTS), under the home directory |
-| Spike tooling (`spike/`) | M0 | Ready; tested on synthetic clips only |
-| Git repository | Everything | Not initialised |
-| Sample screen recordings and messaging round trips | M0 | Not provided; instructions in `spike/README.md` |
+| Spike tooling (`spike/`) | M0 | Used; see the spike report |
+| Git repository | Everything | Initialised; two commits not yet pushed to GitHub |
+| Sample screen recordings and messaging round trips | M0 | 8 recordings and their WhatsApp copies provided |
 | Vercel project | Preview deployments, M4 | Not created |
 | Neon database | M4 | Not created |
 | Publisher key pair for the demo | M2 | Generated during M2 |

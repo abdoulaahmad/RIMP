@@ -4,7 +4,7 @@ Purpose: state what the system defends against, how, and what it does not defend
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft | 0.1 | 2026-11-28 |
+| Approved | 1.0 | 2026-11-28 |
 
 ## 1. What is protected
 

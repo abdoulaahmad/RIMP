@@ -4,7 +4,7 @@ Purpose: define the registry's HTTP interface.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft | 0.1 | 2026-11-28 |
+| Approved | 1.0 | 2026-11-28 |
 
 These are proposed endpoints; none is implemented. All requests and responses are JSON over HTTPS unless stated. Binary values are base64url strings. Formats are in the [data model](data-model.md).
 

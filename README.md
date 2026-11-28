@@ -2,7 +2,7 @@
 
 RIMP is a proposed open interaction layer for existing video and image formats. It attaches clickable regions and time intervals to media, and aims to recover those interactions, signed by their publisher, after a platform strips the file's metadata.
 
-**Status:** pre-implementation. No code exists yet. Planning and Requirements were approved on 2026-11-28. The project is in the Design phase: the design has been reviewed and awaits owner approval and the feasibility spike.
+**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestone M1 (manifest and sidecar player) is in progress.
 
 ## Where to start
 
