@@ -2,37 +2,70 @@
  * Binds a manifest to an HTML video element: hotspots over the picture while
  * paused, a keyboard-operable list of the same actions, and confirmations.
  *
+ * A manifest is used only if its envelope is signed by a key pinned in the
+ * host's trust policy (FR-9). Without a policy nothing is activated (FR-14).
  * If anything goes wrong the video is left exactly as it was (FR-1).
- *
- * M1 scope: the manifest comes from a location the host supplies and is not
- * yet signature-checked. Signed envelopes and the trust policy arrive in M2.
  */
 import {
   activeInteractions,
-  allowAll,
   dispatchAction,
   isExpired,
   parseManifest,
   validateManifest,
   type ActionHandlers,
-  type ActionPolicy,
   type Interaction,
   type Manifest,
-  type ParseResult,
   type SkippedInteraction,
 } from "@rimp/core";
 import { LIMITS } from "@rimp/spec";
+import {
+  ENVELOPE_MAX_CHARS,
+  acceptRevision,
+  createActionPolicy,
+  indexedDbRevisionStore,
+  parseTrustPolicy,
+  revisionKey,
+  verifyEnvelope,
+  type RevisionStore,
+  type TrustPolicy,
+} from "@rimp/trust";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
 import { ensureStyles } from "./styles.ts";
 
+/** What a registry reports about a manifest the player already holds (FR-13). */
+export interface UpdateInfo {
+  /** A newer signed envelope, if there is one. It is verified like any other. */
+  envelope?: string;
+  /** The registry operator has taken this manifest down. */
+  revoked?: boolean;
+}
+
+/**
+ * Asks whether a newer revision or a revocation exists. The registry client
+ * supplies this from sprint 3. A failure or timeout counts as "no network"
+ * and playback continues with the manifest in hand.
+ */
+export type UpdateSource = (current: { mediaId: string; publisher: string; revision: number }) => Promise<UpdateInfo | undefined>;
+
 export interface RimpOptions {
-  /** Where to fetch the manifest (sidecar path, FR-2). */
+  /** The host's trust policy, in the JSON form described in the data model. Required for signed manifests. */
+  trustPolicy?: unknown;
+  /** Where to fetch the signed envelope (sidecar path, FR-2). */
+  envelopeUrl?: string;
+  /** Or the envelope itself. */
+  envelope?: string;
+  /** Where accepted revisions are remembered. Defaults to IndexedDB. */
+  revisions?: RevisionStore;
+  updates?: UpdateSource;
+  /**
+   * DEVELOPMENT ONLY. Accept an unsigned manifest from `manifestUrl` or
+   * `manifest`. Off by default; never set it on a page that shows other
+   * people's manifests.
+   */
+  allowUnsigned?: boolean;
   manifestUrl?: string;
-  /** Or the manifest itself, as a parsed JSON value. */
   manifest?: unknown;
-  /** Rule applied before any action runs. Defaults to allowing what validation accepted. */
-  policy?: ActionPolicy;
   /** Clock, in milliseconds since the epoch. For tests. */
   now?: () => number;
   /** For tests. */
@@ -40,7 +73,7 @@ export interface RimpOptions {
 }
 
 export type RimpStatus =
-  | { state: "active"; manifest: Manifest; skipped: SkippedInteraction[] }
+  | { state: "active"; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean }
   | { state: "inactive"; reason: string };
 
 export interface RimpPlayer {
@@ -50,21 +83,100 @@ export interface RimpPlayer {
   destroy(): void;
 }
 
-async function load(options: RimpOptions): Promise<ParseResult | { ok: false; error: { message: string } }> {
-  if (options.manifest !== undefined) return validateManifest(options.manifest);
-  if (!options.manifestUrl) return { ok: false, error: { message: "no manifest was supplied" } };
-  const response = await (options.fetch ?? fetch)(options.manifestUrl, { credentials: "omit" });
-  if (!response.ok) return { ok: false, error: { message: `manifest request failed with status ${response.status}` } };
-  const declared = Number(response.headers.get("content-length"));
-  if (declared > LIMITS.manifestBytes) return { ok: false, error: { message: "manifest is too large" } };
-  return parseManifest(await response.text());
+type Loaded =
+  | { ok: true; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean; allowedDomains: string[] }
+  | { ok: false; reason: string };
+
+const UPDATE_TIMEOUT_MS = 3000;
+
+async function fetchText(options: RimpOptions, url: string, maxChars: number): Promise<string | { reason: string }> {
+  const response = await (options.fetch ?? fetch)(url, { credentials: "omit" });
+  if (!response.ok) return { reason: `the request failed with status ${response.status}` };
+  if (Number(response.headers.get("content-length")) > maxChars) return { reason: "the response is too large" };
+  return response.text();
+}
+
+async function loadUnsigned(options: RimpOptions): Promise<Loaded> {
+  let result;
+  if (options.manifest !== undefined) result = validateManifest(options.manifest);
+  else if (options.manifestUrl) {
+    const text = await fetchText(options, options.manifestUrl, LIMITS.manifestBytes);
+    if (typeof text !== "string") return { ok: false, reason: text.reason };
+    result = parseManifest(text);
+  } else return { ok: false, reason: "no manifest was supplied" };
+  if (!result.ok) return { ok: false, reason: result.error.message };
+  return { ok: true, manifest: result.manifest, skipped: result.skipped, signed: false, allowedDomains: [] };
+}
+
+async function checkForUpdate(
+  updates: UpdateSource,
+  policy: TrustPolicy,
+  current: Manifest,
+): Promise<{ revoked: true } | { manifest: Manifest; skipped: SkippedInteraction[] } | undefined> {
+  let info: UpdateInfo | undefined;
+  try {
+    info = await Promise.race([
+      updates({ mediaId: current.mediaId, publisher: current.publisher, revision: current.revision }),
+      new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), UPDATE_TIMEOUT_MS)),
+    ]);
+  } catch {
+    return undefined;
+  }
+  if (!info) return undefined;
+  if (info.revoked) return { revoked: true };
+  if (typeof info.envelope !== "string") return undefined;
+  const newer = await verifyEnvelope(info.envelope, policy);
+  // A newer envelope counts only if it verifies and is the same publisher's manifest for the same media.
+  if (!newer.ok) return undefined;
+  const m = newer.manifest;
+  if (m.mediaId !== current.mediaId || m.publisher !== current.publisher || m.revision <= current.revision) return undefined;
+  return { manifest: m, skipped: newer.skipped };
+}
+
+async function loadSigned(options: RimpOptions): Promise<Loaded> {
+  if (options.trustPolicy === undefined) return { ok: false, reason: "no trust policy was supplied" };
+  const parsed = parseTrustPolicy(options.trustPolicy);
+  if (!parsed.ok) return { ok: false, reason: parsed.message };
+  const policy = parsed.policy;
+
+  let envelope = options.envelope;
+  if (envelope === undefined) {
+    if (!options.envelopeUrl) return { ok: false, reason: "no envelope was supplied" };
+    const text = await fetchText(options, options.envelopeUrl, ENVELOPE_MAX_CHARS);
+    if (typeof text !== "string") return { ok: false, reason: text.reason };
+    envelope = text.trim();
+  }
+
+  const verified = await verifyEnvelope(envelope, policy);
+  if (!verified.ok) return { ok: false, reason: verified.message };
+  let { manifest, skipped } = verified;
+
+  if (options.updates) {
+    const update = await checkForUpdate(options.updates, policy, manifest);
+    if (update && "revoked" in update) return { ok: false, reason: "the manifest has been revoked" };
+    if (update) ({ manifest, skipped } = update);
+  }
+
+  const store = options.revisions ?? indexedDbRevisionStore();
+  if (!(await acceptRevision(store, revisionKey(manifest.publisher, manifest.mediaId), manifest.revision))) {
+    return { ok: false, reason: "a newer revision of this manifest has already been accepted" };
+  }
+  return { ok: true, manifest, skipped, signed: true, allowedDomains: policy.allowedDomains };
+}
+
+function load(options: RimpOptions): Promise<Loaded> {
+  const unsigned = options.manifest !== undefined || options.manifestUrl !== undefined;
+  if (unsigned && options.envelope === undefined && options.envelopeUrl === undefined) {
+    if (options.allowUnsigned !== true) return Promise.resolve({ ok: false, reason: "unsigned manifests are not accepted" });
+    return loadUnsigned(options);
+  }
+  return loadSigned(options);
 }
 
 export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpPlayer {
   const doc = video.ownerDocument;
   const view = doc.defaultView;
   const now = options.now ?? (() => Date.now());
-  const policy = options.policy ?? allowAll;
   const cleanup: (() => void)[] = [];
   let destroyed = false;
 
@@ -73,7 +185,8 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     for (const fn of cleanup.splice(0)) fn();
   };
 
-  const start = (manifest: Manifest): void => {
+  const start = (manifest: Manifest, allowedDomains: string[]): void => {
+    const policy = createActionPolicy({ allowedDomains });
     const parent = video.parentElement;
     if (!parent || !view) throw new Error("the video element is not in a document");
     ensureStyles(doc);
@@ -224,10 +337,10 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     try {
       const result = await load(options);
       if (destroyed) return { state: "inactive", reason: "the player was removed" };
-      if (!result.ok) return { state: "inactive", reason: result.error.message };
+      if (!result.ok) return { state: "inactive", reason: result.reason };
       if (isExpired(result.manifest, now())) return { state: "inactive", reason: "the manifest has expired" };
-      start(result.manifest);
-      return { state: "active", manifest: result.manifest, skipped: result.skipped };
+      start(result.manifest, result.allowedDomains);
+      return { state: "active", manifest: result.manifest, skipped: result.skipped, signed: result.signed };
     } catch (e) {
       destroy();
       return { state: "inactive", reason: e instanceof Error ? e.message : "the manifest could not be loaded" };

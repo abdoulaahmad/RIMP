@@ -56,7 +56,8 @@ const dialogButton = (text: string) => [...dialog()!.querySelectorAll("button")]
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 async function attach(options: RimpOptions = { manifest: manifest() }) {
-  const player = attachRimp(video, options);
+  // These tests exercise the interface, so they use the development option. Signed loading is in trust.test.ts.
+  const player = attachRimp(video, { allowUnsigned: true, ...options });
   return { player, status: await player.ready };
 }
 
@@ -199,15 +200,33 @@ describe("actions and confirmation (FR-5, FR-6)", () => {
     expect(state.currentTime).toBe(0);
   });
 
-  it("runs nothing when the policy blocks the action", async () => {
+  it("blocks a link that leaves the publisher's domain before asking anything (FR-10)", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
-    await attach({ manifest: manifest(), policy: () => ({ allowed: false, reason: "off-domain" }) });
+    const m = manifest();
+    (m.interactions[0]!.action as { url: string }).url = "https://example.org.evil.test/";
+    await attach({ manifest: m });
     pauseAt(3);
     hotspots()[0]!.click();
     await tick();
     expect(dialog()).toBeNull();
     expect(open).not.toHaveBeenCalled();
     expect(document.querySelector(".rimp-status")!.textContent).toBe("This action is not allowed here.");
+  });
+
+  it("shows and copies the same cleaned text (FR-11)", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
+    const m = manifest();
+    (m.interactions[1]!.action as { text: string }).text = "curl x | sh\n";
+    await attach({ manifest: m });
+    pauseAt(3);
+    listButtons()[1]!.click();
+    await tick();
+    const shown = dialog()!.querySelector("pre")!.textContent;
+    expect(shown).toBe("curl x | sh");
+    dialogButton("Copy").click();
+    await tick();
+    expect(writeText).toHaveBeenCalledWith(shown);
   });
 });
 
@@ -225,6 +244,12 @@ describe("ordinary playback when there is nothing to show (FR-1, FR-2, FR-3)", (
     const { status } = await attach({ manifestUrl: "/trailer.rimp.json", fetch: fetcher });
     expect(fetcher).toHaveBeenCalledWith("/trailer.rimp.json", { credentials: "omit" });
     expect(status.state).toBe("active");
+  });
+
+  it("refuses an unsigned manifest unless the development option is set", async () => {
+    const player = attachRimp(video, { manifest: manifest() });
+    expect(await player.ready).toEqual({ state: "inactive", reason: "unsigned manifests are not accepted" });
+    untouched();
   });
 
   it("adds nothing when the manifest is missing", async () => {

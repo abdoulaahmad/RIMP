@@ -1,0 +1,267 @@
+# RIMP: Resilient Interactive Media Protocol
+
+Specification, version 0.2, working draft.
+
+| Status | Date |
+| --- | --- |
+| Draft. Sections 3 to 9 are implemented and tested. Sections 10 to 12 are placeholders. | 2026-11-28 |
+
+This document is written for anyone implementing a RIMP player, publishing tool or registry. It does not depend on the reference implementation in this repository. Where the two disagree, that is a defect in one of them and should be reported.
+
+The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+## 1. Scope
+
+RIMP attaches interactions to an existing video without changing the video file. An interaction is a region of the picture, a span of time, and an action the viewer can take. Interactions are described in a manifest, signed by their publisher, and used by a player only when the host showing the video trusts that publisher.
+
+Version 0.2 covers video. It does not cover cropped, sped-up or DRM-protected video.
+
+## 2. Terms
+
+| Term | Meaning |
+| --- | --- |
+| Publisher | The party that describes and signs the interactions. Identified by a domain name. |
+| Host | The page or application that shows the video and embeds a player. |
+| Player | The software that verifies manifests and presents interactions. |
+| Viewer | The person watching. |
+| Reference video | The publisher's original, against which times and regions are stated. |
+| Manifest | The JSON description of a video's interactions (section 3). |
+| Envelope | A manifest with its publisher's signature (section 5). |
+| Trust policy | The host's list of publishers and keys it accepts (section 6). |
+
+## 3. Manifest
+
+A manifest is a JSON object, encoded as UTF-8.
+
+```json
+{
+  "version": "0.2",
+  "mediaId": "urn:uuid:7b1d4c52-9a3e-4f60-8c21-5e0d6a9f3b17",
+  "revision": 1,
+  "publisher": "example.org",
+  "reference": { "width": 1280, "height": 720, "durationMs": 24000 },
+  "expires": "2027-11-28T00:00:00Z",
+  "interactions": [
+    {
+      "id": "read-docs",
+      "start": 1000,
+      "end": 8000,
+      "region": { "x": 0.36, "y": 0.6, "w": 0.28, "h": 0.12 },
+      "trigger": "paused",
+      "label": "Read the docs",
+      "action": { "type": "open_url", "url": "https://example.org/" }
+    }
+  ]
+}
+```
+
+### 3.1 Fields
+
+All fields in this table are required.
+
+| Field | Rule |
+| --- | --- |
+| `version` | `major.minor`, decimal, no leading zeros. This specification defines major version 0. |
+| `mediaId` | `urn:uuid:` followed by a UUID in lower-case hexadecimal. Assigned by the publisher; identifies the video across revisions. |
+| `revision` | Integer from 1 to 2,147,483,647. A later manifest for the same `mediaId` has a higher revision. |
+| `publisher` | The publisher's domain name: lower case, no scheme, port or path, at most 253 characters. |
+| `reference.width`, `reference.height` | Integers from 1 to 16,384: the reference video's displayed size in pixels. |
+| `reference.durationMs` | Integer from 1 to 86,400,000. |
+| `expires` | A UTC timestamp of the form `YYYY-MM-DDThh:mm:ssZ`, optionally with up to three decimal places of seconds. It MUST be a date that exists. |
+| `interactions` | A list of at most 200 interactions. It MAY be empty (section 8.3). |
+
+Each interaction:
+
+| Field | Rule |
+| --- | --- |
+| `id` | 1 to 64 characters from `A-Z a-z 0-9 . _ -`. Unique within the manifest. |
+| `start`, `end` | Integer milliseconds on the reference video's timeline, with `0 <= start < end <= durationMs`. |
+| `region` | `x`, `y`, `w`, `h` as fractions of the reference frame, origin at the top left. `0 <= x < 1`, `0 <= y < 1`, `w > 0`, `h > 0`, `x + w <= 1`, `y + h <= 1`. |
+| `trigger` | A string of 1 to 32 characters. This version defines `paused`. |
+| `label` | 1 to 80 characters. No control characters. |
+| `action` | An object with a `type` of 1 to 32 characters, and the fields that type requires (section 4). |
+
+Lengths are counted in Unicode code points. "Control characters" means U+0000 to U+001F and U+007F to U+009F.
+
+### 3.2 Time and position
+
+An interaction is **active** at reference time `t` when `start <= t < end`. The interval includes its start and excludes its end.
+
+A region is a fraction of the picture, not of the element or window showing it. A player MUST place the region over the picture itself, excluding any bars the player or the file adds around it.
+
+### 3.3 Processing a manifest
+
+A player MUST apply these steps in order and MUST NOT use a manifest that fails any of them.
+
+1. **Size.** Reject text longer than 262,144 bytes (256 KB).
+2. **Depth.** Reject text in which objects and arrays are nested more than 8 levels deep. Steps 1 and 2 SHOULD be done before the text is given to a JSON parser.
+3. **Parse** as JSON. The top level MUST be an object.
+4. **Version.** Read `version` before any other field. If the major version is not 0, ignore the manifest; do not report it as malformed, since a different major version may have a different shape.
+5. **Fields.** Check every field in section 3.1, for every interaction, including the fields of known action types. Any fault rejects the whole manifest.
+6. **Unknown triggers and actions.** After step 5, set aside any interaction whose `trigger` or `action.type` the player does not know. The remaining interactions are used. This is the only case in which part of a manifest is used.
+7. **Unknown fields** at any level are ignored and MUST NOT be passed on to code that acts on the manifest.
+
+Step 5 before step 6 means an interaction that will be skipped must still be well-formed, and its `id` still counts for uniqueness.
+
+*Rationale for step 5.* A manifest that half works is worse for a publisher than one that plainly fails, and harder for a viewer to trust.
+
+Expiry is not part of processing. An expired manifest is well-formed; section 8 says when it may be used.
+
+## 4. Actions
+
+| `type` | Fields | Effect |
+| --- | --- | --- |
+| `open_url` | `url`: an absolute `https` URL of at most 2,048 characters, with no user name or password, and no spaces or control characters | Opens the address, after confirmation |
+| `copy_text` | `text`: 1 to 2,000 characters; tab and newline allowed, other control characters not | Copies the text, after confirmation |
+| `show_info` | `title`: 1 to 80 characters, no control characters. `body`: 1 to 2,000 characters; tab and newline allowed | Shows the title and body |
+| `seek` | `to`: integer, `0 <= to < durationMs` | Moves playback to that reference time |
+
+A manifest is data. A player MUST NOT execute anything from it, and MUST display every string from it as plain text, never as markup.
+
+Section 7 gives the rules a player applies before carrying out an action.
+
+## 5. Envelope
+
+An envelope is a JSON Web Signature in compact serialisation (RFC 7515):
+
+```
+BASE64URL(header) . BASE64URL(payload) . BASE64URL(signature)
+```
+
+- **Header:** a JSON object with `"alg": "EdDSA"` and `"kid"`, a key identifier of 1 to 64 characters from `A-Z a-z 0-9 . _ -`. It MAY carry `"typ": "rimp+jws"`. It MUST NOT carry `crit` or `b64`.
+- **Payload:** a JSON object with a `manifest` member (section 3) and, optionally, a `fingerprint` member (section 10).
+- **Signature:** Ed25519 (RFC 8032, as used in RFC 8037) over the ASCII bytes of the first two parts joined by a full stop, exactly as transmitted.
+
+Because the signature covers the bytes as transmitted, no canonical form of JSON is needed. A verifier MUST NOT re-serialise the payload before checking the signature.
+
+Base64url is unpadded. A verifier MUST reject padding, characters outside the alphabet, and encodings whose unused trailing bits are not zero.
+
+Key identifiers are unique per publisher, not globally.
+
+## 6. Trust
+
+### 6.1 Trust policy
+
+The host gives the player a trust policy. Its JSON form:
+
+```json
+{
+  "publishers": {
+    "example.org": {
+      "keys": [{ "kid": "2026-11", "publicKey": "<base64url, 32 bytes>" }],
+      "registries": ["https://registry.example.org"]
+    }
+  },
+  "allowedDomains": [],
+  "cacheLifetimeHours": 24
+}
+```
+
+- A player with no trust policy MUST NOT activate any manifest.
+- A trust policy with any fault MUST be refused whole. A host that mistypes its policy gets no interactions, not a weaker policy.
+- A trust policy comes only from the host. A player MUST NOT take any part of it from a manifest, an envelope, a registry or the video.
+
+### 6.2 Verifying an envelope
+
+A player MUST apply these steps in order, and MUST NOT act on or display anything from the payload until step 6 has succeeded.
+
+1. Reject an envelope that is not three base64url parts, or is larger than the manifest limit allows.
+2. Decode the header. Reject it unless `alg` is exactly `EdDSA`. Reject `crit` and `b64`. Reject a missing or malformed `kid`.
+3. Decode the payload as JSON, under the limits of section 3.3 with one extra level of nesting. Read `manifest.publisher`.
+4. Find that publisher in the trust policy. If absent, stop: the manifest is neither activated nor offered to the viewer in any form.
+5. Find the key with the header's `kid` among that publisher's keys. If absent, stop.
+6. Verify the signature with that key. If it fails, stop.
+7. Process `manifest` as in section 3.3.
+8. If a `fingerprint` member is present, check its form (section 10). Recovery (section 12) requires it; a manifest whose location the host supplied directly does not.
+
+The publisher named in the unverified payload is used in step 4 only to choose which key to try. Since the signature must then verify with that publisher's own key, a manifest cannot name one publisher while being signed by another.
+
+### 6.3 Unsigned manifests
+
+A player MUST NOT accept a manifest without an envelope. An implementation MAY offer a development switch that does so; it MUST be off by default.
+
+## 7. Carrying out actions
+
+Before an action runs, and before the viewer is asked anything:
+
+- **`open_url`.** The destination host MUST equal the manifest's `publisher`, or end with a full stop followed by it, or exactly equal an entry in the trust policy's `allowedDomains`. For publisher `example.org`: `example.org` and `docs.example.org` qualify; `example.org.evil.test`, `notexample.org` and `example.org.` do not. A link that fails is not offered for confirmation.
+- **`copy_text`.** The player MUST normalise CR LF and CR to LF; remove control characters other than tab and LF; remove U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, U+2028 and U+2029; and remove all line breaks at the end. If nothing remains, the action is not offered. The player MUST NOT append anything.
+
+Confirmation:
+
+- Before `open_url`, the player MUST show the full destination host name and the publisher, and wait for a deliberate confirmation. The confirming control MUST NOT be the default, so that a stray key press does not confirm.
+- Before `copy_text`, the player MUST show the complete text that will be copied. The text shown and the text copied MUST be the same string.
+- `show_info` and `seek` need no confirmation, since neither has an effect outside the player.
+
+*Rationale for trailing line breaks.* A pasted command that ends in a line break runs at once in most terminals, before the viewer can read it.
+
+## 8. Revisions, expiry and withdrawal
+
+### 8.1 Revisions
+
+A player MUST remember, for each publisher and `mediaId`, the highest revision it has accepted, and MUST refuse a lower one. The memory MUST survive a reload of the page or a restart of the application.
+
+### 8.2 Expiry
+
+A player MUST NOT use a manifest at or after its `expires` time, and MUST stop presenting interactions from a manifest that expires during a session.
+
+### 8.3 Withdrawal
+
+A publisher withdraws a manifest by signing a higher revision. To remove every interaction, that revision has an empty `interactions` list. Because the withdrawal is signed and has a higher revision, a registry cannot forge it and a player that has seen it never goes back.
+
+### 8.4 Newer revisions and revocation
+
+When the network is available, a player SHOULD ask the registry whether a newer revision exists or the manifest has been revoked.
+
+- A newer envelope is verified as in section 6.2. It replaces the current manifest only if it is for the same publisher and `mediaId` and has a higher revision.
+- A report of revocation stops the manifest being used. A dishonest registry can therefore suppress interactions; it cannot create or alter them.
+- If the check fails or times out, the player continues with the manifest it holds.
+
+The registry interface for this is in section 11.
+
+## 9. Presenting interactions
+
+- A video with no usable manifest MUST play exactly as it would without a RIMP player. A failure at any step in this specification results in ordinary playback and no error shown over the video.
+- With trigger `paused`, an interaction is presented while playback is paused at a time when it is active, and not while playing or seeking.
+- Each presented interaction MUST have an accessible name (its `label`), a visible focus indicator, and be operable by keyboard. A player MUST also offer the active interactions as a list reachable without a pointer.
+- A player MUST NOT remove or replace the video's own controls or captions.
+
+## 10. Fingerprint
+
+*To be specified in sprint 2.* The payload's `fingerprint` member is `{ "algorithm": "pdq-256", "count": <records>, "sha256": "<base64url digest of the fingerprint block>" }`. The computation of descriptors and the block's binary layout are drafted in `docs/03-design/data-model.md`, section 3.
+
+## 11. Registry interface
+
+*To be specified in sprint 3.* Drafted in `docs/03-design/api-spec.md`.
+
+## 12. Recovery
+
+*To be specified in sprints 4 and 5.* The procedure by which a player that has only a stripped video finds, verifies and aligns its manifest. Drafted in `docs/03-design/architecture.md`, sections 4.3 and 5.
+
+## 13. Conformance
+
+The directory `packages/spec/fixtures` holds one file per test case, each stating an input and what a conforming parser must do with it: accept it and keep or skip named interactions, or reject it with a stated code. An implementation of section 3 conforms if it gives the stated result for every fixture. `packages/spec/schema/manifest.schema.json` is a JSON Schema for the structure of section 3.1; it cannot express the rules that relate two fields, so passing the schema is necessary and not sufficient.
+
+Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do not yet exist as files. Those rules are covered by the reference implementation's own tests, listed below. Moving them into shared fixtures is planned.
+
+| Section | Covered by |
+| --- | --- |
+| 3 | 56 fixtures; `packages/core/test/validate.test.ts` |
+| 3.2, 4 | `packages/core/test/schedule-dispatch.test.ts`; `packages/web/test/geometry.test.ts` |
+| 5, 6.2 | `packages/trust/test/envelope.test.ts`, including the RFC 8037 test vector |
+| 6.1, 7, 8.1 | `packages/trust/test/policy-rules.test.ts` |
+| 6.3, 8.2 to 8.4, 9 | `packages/web/test`; `apps/demo/e2e` |
+
+## 14. Security considerations
+
+- **The registry and the network are untrusted.** Everything a player acts on is covered by a signature from a key the host pinned. A registry can withhold or delay; it cannot forge.
+- **The trust decision is the host's.** A viewer is never asked to judge a publisher they have not heard of; unlisted publishers are simply not shown.
+- **A manifest is not a program.** It cannot run code, draw arbitrary content, or act without the viewer.
+- **Links and copied text are the two ways out of the player**, and section 7 restricts both.
+- **What signing does not prove.** A signature shows who described the interactions. It does not show that the video itself is authentic or unedited. Binding a manifest to what the video looks like is the role of the fingerprint (sections 10 and 12).
+
+## 15. Changes
+
+| Version | Change |
+| --- | --- |
+| 0.2 draft, 2026-11-28 | First standalone specification: manifest, actions, envelope, trust, action rules, revisions, presentation. Supersedes the whitepaper draft 0.1 for these topics. |

@@ -16,8 +16,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
         env:
           RIMP_E2E_CHANNEL: chromium
+          RIMP_E2E_BROWSERS: chrome,firefox,webkit
           CI: "true"

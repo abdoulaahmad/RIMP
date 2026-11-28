@@ -104,3 +104,27 @@ Each gets a detailed backlog like section 4 at its own planning. Every sprint al
 - **Results:** 56 of 56 generated copies and 8 of 8 WhatsApp copies identified; 122 unit tests and 9 browser tests pass in Chrome.
 - **Not done:** a second messaging platform; Firefox and Safari; screen-reader check.
 - **To change:** platform copies arrived with new file names, so the spike script could not pair them; the benchmark tooling should pair files by a manifest list, not by name.
+
+### Sprint 1 (2026-11-28): Trust (M2)
+
+Built on the day the sprint was approved, ahead of its planned dates. Awaiting the project owner's review.
+
+| Item | Result |
+| --- | --- |
+| S1-1 Envelopes | Done. The RFC 8037 Ed25519 test vector verifies; changed payload, changed signature, other algorithms, critical headers and unknown keys are rejected |
+| S1-2 Trust policy | Done. A manifest naming one publisher and signed by another is rejected; no policy activates nothing |
+| S1-3 Link rule | Done. 16 address cases, including look-alike domains |
+| S1-4 Clipboard rule | Done. The text shown and the text copied are the same string |
+| S1-5 Revision memory | Done. Checked across page loads in all three browser engines |
+| S1-6 Expiry and revocation | Expiry done. The newer-revision and revocation check works against a stand-in; the real registry lookup is carried to sprint 3 |
+| S1-7 Player wiring | Done. Unsigned manifests are refused unless a development option is set |
+| S1-8 Key tooling | Done. `tools/sign-trailer.mjs`; the private key is in `keys/`, which Git ignores |
+| S1-9 Other browsers | Done with Playwright's Firefox and WebKit builds: 16 of 16 browser tests pass in each, as in Chrome. Safari itself was not run |
+| S1-10 Documents | Done |
+| S1-11 Specification | Sections 1 to 9 and 13 to 15 of `spec/rimp-0.2.md` written; 10 to 12 are placeholders for later sprints |
+
+- **Tests:** 208 unit tests; 48 browser tests (16 in each of three engines).
+- **Found along the way:** Safari does not move to buttons on a plain Tab unless the user has turned that on in Settings; Option+Tab does. This is the platform's convention and applies to every page, so no change was made, but the demo's instructions should mention it.
+- **Not done:** Safari proper; a screen reader; envelope and policy cases as shared fixture files (the specification says so).
+- **Carried forward:** the real registry lookup for FR-13 (sprint 3); re-signing the trailer with its fingerprint (sprint 2).
+- **To change:** a file-writing step turned invisible characters in source into literal characters and broke a regular expression. Source files now use escapes for them, and the fix was checked by the tests that depend on them.

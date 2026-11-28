@@ -2,7 +2,7 @@
 
 RIMP is a proposed open interaction layer for existing video and image formats. It attaches clickable regions and time intervals to media, and aims to recover those interactions, signed by their publisher, after a platform strips the file's metadata.
 
-**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestone M1 (manifest and sidecar player) is built and awaiting review: a player that shows a manifest's hotspots over a paused video. Signing, fingerprinting and recovery are not built yet.
+**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestones M1 and M2 are built: a player that shows a manifest's hotspots over a paused video, and only when the manifest is signed by a publisher key the page trusts. Fingerprinting, the registry and recovery are not built yet.
 
 ## Running it
 
@@ -19,7 +19,9 @@ npm run test:e2e   # browser tests; uses the installed Chrome
 | --- | --- |
 | `packages/spec` | Manifest schema, types and conformance fixtures |
 | `packages/core` | Validation, scheduling and action dispatch; no DOM or network |
+| `packages/trust` | Signed envelopes, the trust policy, link and clipboard rules, revision memory |
 | `packages/web` | The player for an HTML video element |
+| `spec` | The protocol specification |
 | `apps/demo` | Demo page with a generated trailer |
 | `tools` | Scripts that generate the fixtures and the trailer |
 | `spike` | The throwaway feasibility measurement (M0) |
@@ -30,6 +32,7 @@ npm run test:e2e   # browser tests; uses the installed Chrome
 | --- | --- |
 | How the project is run and what phase it is in | [docs/README.md](docs/README.md) |
 | Why the project exists and what the MVP covers | [docs/01-planning/project-charter.md](docs/01-planning/project-charter.md) |
+| What the protocol requires of any implementation | [spec/rimp-0.2.md](spec/rimp-0.2.md) |
 | Exactly what the MVP must do | [docs/02-requirements/srs.md](docs/02-requirements/srs.md) |
 | How it is put together | [docs/03-design/architecture.md](docs/03-design/architecture.md) |
 | Why each major choice was made | [docs/03-design/decision-log.md](docs/03-design/decision-log.md) |

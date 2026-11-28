@@ -4,7 +4,7 @@ Purpose: define the manifest, the signed envelope, the fingerprint format and th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.1 | 2026-11-28 |
+| Approved | 1.2 | 2026-11-28 |
 
 All formats here are proposals. Field names and sizes are fixed at design review, then recorded as fixtures in `packages/spec`.
 
@@ -211,9 +211,23 @@ Supplied by the host when the player is created.
 ```json
 {
   "publishers": {
-    "example.org": { "keys": ["base64url public key"], "registries": ["https://registry.example.org"] }
+    "example.org": {
+      "keys": [{ "kid": "2026-11", "publicKey": "base64url, 32 bytes" }],
+      "registries": ["https://registry.example.org"]
+    }
   },
   "allowedDomains": [],
   "cacheLifetimeHours": 24
 }
 ```
+
+Settled in sprint 1:
+
+- Each pinned key carries its `kid`, so the player can pick the key an envelope names without trying them all.
+- `allowedDomains` entries match a link's host exactly. Subdomains are allowed only for the publisher's own domain.
+- A policy with any fault is refused whole.
+- The player reads the publisher from the unverified payload only to choose the key; nothing else is used until the signature verifies.
+- The signed payload may omit `fingerprint` on the sidecar path (decision D17).
+- Revision memory is keyed by publisher and media ID, in IndexedDB database `rimp`, object store `revisions`.
+
+The standalone statement of these rules is [spec/rimp-0.2.md](../../spec/rimp-0.2.md).

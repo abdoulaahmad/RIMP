@@ -4,7 +4,7 @@ Purpose: say how each requirement is shown to be met.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; TC-1 to TC-7 automated in M1 | 0.2 | 2026-11-28 |
+| Draft; TC-1 to TC-7 and ST-1, ST-3, ST-5 to ST-9 automated | 0.3 | 2026-11-28 |
 
 ## 1. Levels
 
@@ -25,8 +25,13 @@ Purpose: say how each requirement is shown to be met.
 | TC-3, parser limits | `packages/spec/test`, `packages/core/test`, 56 fixtures in `packages/spec/fixtures` | `npm test` |
 | TC-1, TC-2, TC-4 to TC-7 at unit level | `packages/web/test` (simulated browser) | `npm test` |
 | TC-1, TC-2, TC-4 to TC-6 end to end | `apps/demo/e2e` (Chrome) | `npm run test:e2e` |
+| ST-1 (player side), ST-3, ST-5, ST-6, ST-9 | `packages/trust/test`, `packages/web/test/trust.test.ts` | `npm test` |
+| ST-1, ST-3 in real browsers, with revision memory across page loads | `apps/demo/e2e/trust.spec.ts` | `npm run test:e2e` |
+| ST-7, ST-8 | `packages/web/test/player.test.ts`, `apps/demo/e2e/demo.spec.ts` | both |
 
-TC-1 covers FR-1 only so far; its FR-24 part belongs to recovery (M5). Firefox, Safari and screen-reader checks have not been done.
+ST-3's revocation part and ST-12 use a stand-in for the registry until sprint 3.
+
+TC-1 covers FR-1 only so far; its FR-24 part belongs to recovery (M5). Browser tests run in Chrome and in Playwright's Firefox and WebKit builds (`RIMP_E2E_BROWSERS=chrome,firefox,webkit`). Safari itself and a screen reader have not been tried.
 
 ## 2. Functional tests
 

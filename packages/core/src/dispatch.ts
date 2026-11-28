@@ -18,7 +18,12 @@ export interface ActionHandlers {
   seek(timeMs: number): void | Promise<void>;
 }
 
-export type PolicyDecision = { allowed: true } | { allowed: false; reason: string };
+/**
+ * A policy may replace the action with a safer form of it, for example text
+ * with unsafe characters removed. What the viewer is shown and what is then
+ * done both use the replacement, so the two cannot differ.
+ */
+export type PolicyDecision = { allowed: true; action?: Action } | { allowed: false; reason: string };
 
 /**
  * A rule applied before any action runs. The trust package supplies the real
@@ -40,9 +45,9 @@ export async function dispatchAction(
   handlers: ActionHandlers,
   policy: ActionPolicy = allowAll,
 ): Promise<DispatchResult> {
-  const { action } = interaction;
-  const decision = policy(action, manifest);
+  const decision = policy(interaction.action, manifest);
   if (!decision.allowed) return { outcome: "blocked", reason: decision.reason };
+  const action = decision.action ?? interaction.action;
 
   switch (action.type) {
     case "open_url": {

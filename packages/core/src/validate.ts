@@ -255,26 +255,37 @@ function nestingDepth(source: string): number {
   return deepest;
 }
 
-/** Parse and validate manifest text, enforcing the size and depth limits first. */
-export function parseManifest(source: string): ParseResult {
-  const error = (code: ManifestErrorCode, message: string): ParseResult => ({
-    ok: false,
-    error: { code, path: "manifest", message },
-  });
-  if (typeof source !== "string") return error("not_json", "manifest must be text");
+export type JsonTextResult =
+  | { ok: true; value: unknown }
+  | { ok: false; code: "too_large" | "too_deep" | "not_json" };
+
+/**
+ * Parse JSON text from an untrusted source. Size and nesting are checked
+ * before the text is handed to the JSON parser (NFR-8).
+ */
+export function parseJsonText(source: string, maxBytes: number, maxDepth: number): JsonTextResult {
+  if (typeof source !== "string") return { ok: false, code: "not_json" };
   // A UTF-16 unit is at most 3 UTF-8 bytes, so short text needs no exact count.
-  if (source.length > LIMITS.manifestBytes || (source.length * 3 > LIMITS.manifestBytes && new TextEncoder().encode(source).length > LIMITS.manifestBytes)) {
-    return error("too_large", `manifest is larger than ${LIMITS.manifestBytes} bytes`);
+  if (source.length > maxBytes || (source.length * 3 > maxBytes && new TextEncoder().encode(source).length > maxBytes)) {
+    return { ok: false, code: "too_large" };
   }
-  if (nestingDepth(source) > LIMITS.nestingDepth) {
-    return error("too_deep", `manifest is nested more than ${LIMITS.nestingDepth} levels deep`);
-  }
-  let value: unknown;
+  if (nestingDepth(source) > maxDepth) return { ok: false, code: "too_deep" };
   try {
-    value = JSON.parse(source);
+    return { ok: true, value: JSON.parse(source) };
   } catch {
-    return error("not_json", "manifest is not valid JSON");
+    return { ok: false, code: "not_json" };
   }
-  return validateManifest(value);
 }
 
+const MESSAGES = {
+  too_large: `manifest is larger than ${LIMITS.manifestBytes} bytes`,
+  too_deep: `manifest is nested more than ${LIMITS.nestingDepth} levels deep`,
+  not_json: "manifest is not valid JSON",
+} as const;
+
+/** Parse and validate manifest text, enforcing the size and depth limits first. */
+export function parseManifest(source: string): ParseResult {
+  const parsed = parseJsonText(source, LIMITS.manifestBytes, LIMITS.nestingDepth);
+  if (!parsed.ok) return { ok: false, error: { code: parsed.code, path: "manifest", message: MESSAGES[parsed.code] } };
+  return validateManifest(parsed.value);
+}

@@ -1,0 +1,15 @@
+{
+  "publishers": {
+    "example.org": {
+      "keys": [
+        {
+          "kid": "demo-2026-11",
+          "publicKey": "O1JyNAgmKmb7xixR0CPQlDIMNrLxHHL420p-w48aM1M"
+        }
+      ],
+      "registries": []
+    }
+  },
+  "allowedDomains": [],
+  "cacheLifetimeHours": 24
+}
