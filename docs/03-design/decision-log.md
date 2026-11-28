@@ -142,3 +142,12 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Alternative tried:** averaging down in whole-pixel blocks to at most 512 on the longer side and letting PDQ reduce from there. A 360-line copy of the trailer then measured about 20 bits from its 720-line original, against a match limit of 31.
 - **Why:** PDQ's own reduction uses a filter whose width depends on the input size, so copies at different resolutions are filtered differently. With a fixed input size the same copy measured 2 bits.
 - **Consequence:** a reference fingerprint and a query must both follow section 10.1 of the specification exactly. Fingerprints made by other PDQ tools are not interchangeable with ours unless they prepare frames the same way.
+
+## D19. Sprint 3 planning decisions
+
+- **Date:** 2026-11-28. **Status:** accepted; approved by the project owner.
+- **Local test database:** PGlite, Postgres running inside Node. The same SQL is confirmed on Neon before deployment.
+- **Search:** an exact scan with Postgres's built-in bit operations. No pgvector index until the scan has been measured and found too slow.
+- **Rate limiting:** fixed-window counters in a Postgres table, keyed by a salted hash of the client address.
+- **Vercel:** two projects, one for the demo site and one for the registry.
+- **Limits:** 32 descriptors per resolve request; 5 candidates and 64 anchors each per response; fingerprint block up to 1 MB; 60 resolve requests and 10 registrations a minute per client.

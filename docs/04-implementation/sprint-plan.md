@@ -4,7 +4,7 @@ Purpose: divide the remaining milestones into sprints, say what each sprint comm
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved by the project owner on 2026-11-28 | 1.0 | 2026-11-28 |
+| Approved; sprint 3 backlog (section 7) approved on 2026-11-28 | 1.2 | 2026-11-28 |
 
 The [development plan](development-plan.md) says what is built and in what order. This document says when, and in what slices. Requirement IDs refer to the [SRS](../02-requirements/srs.md); test IDs to the [test plan](../05-testing/test-plan.md).
 
@@ -169,3 +169,58 @@ In browsers, on the demo trailer:
 - **Not shown:** seek timing on long recordings with sparse keyframes; decoding differences between browsers on real recordings (only the trailer was fingerprinted in browsers); Safari itself.
 - **Carried forward:** calibrating the scene-change setting, the match limit and the quality limit (sprint 7); preferring frames at rest (sprint 5).
 - **To change:** this sprint ran without an approved detailed backlog. Sprint 3 gets one before work starts.
+
+## 7. Sprint 3 backlog: Registry (M4)
+
+**Status:** approved by the project owner on 2026-11-28, with the five recommendations below (decision D19). Part A is in progress.
+
+**Goal:** a publisher can register a signed manifest and its fingerprint, and a player can find that video again from a few frame descriptors, on a deployed preview.
+
+**Demonstration at review:** on a deployed preview, the trailer is registered with one command. Descriptors taken from the trimmed, shrunken copy of the trailer are sent to the registry, which returns the trailer as a candidate with anchors that agree on a 3.3-second offset. Descriptors from one of the phone recordings return no candidate. The envelope and fingerprint fetched back are byte-for-byte what was registered.
+
+The sprint is in two parts. Part A needs nothing from the project owner and can start on approval. Part B needs the Vercel project and the Neon database.
+
+### Part A: built and tested locally
+
+| ID | Item | Requirements | Accepted when | Priority |
+| --- | --- | --- | --- | --- |
+| S3-1 | Database migrations for the schema in the data model, written as plain SQL files with a small runner | NFR-10 | Migrations apply to an empty database and are safe to run twice | Must |
+| S3-2 | Registry core as plain functions from an HTTP request to an HTTP response, with the database passed in. The Vercel layer is a thin wrapper | NFR-10 | The whole API runs in tests with no Vercel code loaded | Must |
+| S3-3 | `POST /v1/media`: the five checks in the API specification, in order | FR-27 | One test per check and per status code: 201, 400, 401, 403, 409, 413 (TC-14, ST-11) | Must |
+| S3-4 | `POST /v1/resolve`: nearest stored descriptors by Hamming distance, grouped into candidates with anchors; optional publisher filter | FR-28 | The registered trailer is returned for its own descriptors and for the trimmed copy's; an unrelated video returns none (TC-15) | Must |
+| S3-5 | `GET` manifest state, manifest revision, fingerprint, and publisher keys | FR-29, FR-30 | What is returned equals what was stored, byte for byte (TC-16) | Must |
+| S3-6 | Limits: request size, descriptor count, candidates and anchors returned, and request rate per client | FR-31 | Over-limit requests get 413 or 429 with `Retry-After` (TC-17) | Must |
+| S3-7 | Revocation of a manifest revision; key revocation honoured at registration | FR-32 | A revoked revision is reported as revoked; an envelope signed with a revoked key is refused (ST-12) | Should |
+| S3-8 | CORS as specified: player endpoints open to any origin, registration restricted, no cookies | NFR-6 | Preflight and actual responses carry the right headers in tests | Must |
+| S3-9 | Registry client for the player: resolve, fetch envelope and fingerprint, and the newer-revision and revocation lookup carried over from sprint 1 | FR-13, FR-20 | The player's update check passes against the real registry code in place of the stand-in; requests go only to registries in the trust policy (ST-10, in part) | Must |
+| S3-10 | Operator tool: add a publisher, a key and a registration token from the command line; tokens stored only as hashes | FR-27 | A fresh database can be made ready for the trailer with documented commands | Must |
+| S3-11 | Specification section 11, and the API specification updated for anything settled | NFR-11 | Documents match the code | Must |
+
+### Part B: needs the Vercel project and Neon database
+
+| ID | Item | Requirements | Accepted when | Priority |
+| --- | --- | --- | --- | --- |
+| S3-12 | Deploy the registry to a Vercel preview backed by a Neon branch; apply migrations | FR-27 to FR-31 | The demonstration above passes against the preview | Must |
+| S3-13 | Confirm the search query and Hamming-distance operators on Neon itself, and time a resolve request | FR-28, risk R8 | Timing recorded; any difference from the local database noted | Must |
+| S3-14 | Deployment plan updated with the real project names, environment variables and steps | | A second person could repeat the deployment from the document | Must |
+
+### Points settled at planning
+
+1. **Database for local tests.** Recommendation: PGlite, a build of Postgres that runs inside Node with nothing to install, so tests need no account and no network. The same SQL then runs on Neon in Part B. The risk is a behaviour difference between the two, which S3-13 exists to catch.
+2. **Search method.** Recommendation: start with an exact scan using Postgres's built-in bit operations, with no pgvector index. The design already says to adopt the index only after measuring the scan. At demo scale, a few thousand descriptors, the scan should be fast; S3-13 measures it.
+3. **Rate limiting.** Vercel functions keep no memory between requests, so counters must live somewhere. Recommendation: a small Postgres table of fixed-window counters, keyed by a salted hash of the client address and cleared after each window. This keeps the registry to Postgres alone (NFR-10) and stores no address in the clear. It does add a database write to every request.
+4. **One Vercel project or two.** Recommendation: two, one for the demo site and one for the registry. That matches the design, in which a registry sits on the publisher's own domain, and it exercises the cross-origin rules for real. It means creating two projects from the same repository.
+5. **Proposed limits**, to be confirmed or changed: 32 descriptors per resolve request; at most 5 candidates and 64 anchors per candidate returned; match cut-off 31 bits; fingerprint block at most 1 MB; 60 resolve requests a minute and 10 registrations a minute per client.
+
+### Risks to this sprint
+
+| Risk | Response |
+| --- | --- |
+| The GitHub account's billing lock stops CI from running | Does not block the sprint: the same checks run locally. To be cleared by the project owner |
+| PGlite and Neon behave differently for the bit operations | S3-13; fall back to a Neon development branch for tests if so |
+| Part B cannot start because the accounts are not ready | Part A is reviewed by itself; Part B moves to the start of sprint 4 |
+| Vercel's current function and routing conventions differ from what the deployment plan assumes | Check the current Vercel documentation before S3-12, and record what was found |
+
+### Out of scope for this sprint
+
+Publisher sign-up and an administration interface (deferred in the API specification); the pgvector index; the player's offset voting and verification of candidates, which are sprint 4.
