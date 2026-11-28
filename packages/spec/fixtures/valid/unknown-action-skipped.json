@@ -1,0 +1,60 @@
+{
+  "description": "An interaction with an unknown action type is skipped; the rest are kept",
+  "manifest": {
+    "version": "0.2",
+    "mediaId": "urn:uuid:3f6c1c1e-0000-4000-8000-000000000000",
+    "revision": 1,
+    "publisher": "example.org",
+    "reference": {
+      "width": 1920,
+      "height": 1080,
+      "durationMs": 28000
+    },
+    "expires": "2099-01-01T00:00:00Z",
+    "interactions": [
+      {
+        "id": "download-sdk",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "buy",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "purchase",
+          "sku": "A1"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "accepted": true,
+    "interactions": [
+      "download-sdk"
+    ],
+    "skipped": [
+      "buy"
+    ]
+  }
+}

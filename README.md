@@ -2,7 +2,27 @@
 
 RIMP is a proposed open interaction layer for existing video and image formats. It attaches clickable regions and time intervals to media, and aims to recover those interactions, signed by their publisher, after a platform strips the file's metadata.
 
-**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestone M1 (manifest and sidecar player) is in progress.
+**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestone M1 (manifest and sidecar player) is built and awaiting review: a player that shows a manifest's hotspots over a paused video. Signing, fingerprinting and recovery are not built yet.
+
+## Running it
+
+Needs Node.js 22 or later.
+
+```
+npm install
+npm run dev        # the demo, at http://localhost:5173
+npm run check      # type check, lint and unit tests
+npm run test:e2e   # browser tests; uses the installed Chrome
+```
+
+| Path | Contents |
+| --- | --- |
+| `packages/spec` | Manifest schema, types and conformance fixtures |
+| `packages/core` | Validation, scheduling and action dispatch; no DOM or network |
+| `packages/web` | The player for an HTML video element |
+| `apps/demo` | Demo page with a generated trailer |
+| `tools` | Scripts that generate the fixtures and the trailer |
+| `spike` | The throwaway feasibility measurement (M0) |
 
 ## Where to start
 

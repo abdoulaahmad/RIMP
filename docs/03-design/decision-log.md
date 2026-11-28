@@ -112,3 +112,17 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **`seek`:** no confirmation, since it has no effect outside the player.
 - **Publisher's own domain:** the publisher's domain and its subdomains, as defined in the data model.
 - **Key identifiers:** unique per publisher, not globally.
+
+## D15. Build and test tooling
+
+- **Date:** 2026-11-28 (start of M1). **Status:** accepted; reversible at low cost.
+- **Decision:** npm workspaces; TypeScript checked with `tsc`; Vitest for unit tests, with happy-dom for `web`; Playwright for browser tests, driving the Chrome already installed; ESLint; Vite for apps. Packages are consumed as TypeScript source inside the workspace, with no build step of their own yet.
+- **Alternatives:** pnpm (not installed on the development machine; npm is enough at this size); Ajv as the runtime validator (adds a dependency to every player; the schema is instead checked against the hand-written validator through shared fixtures).
+- **Consequence:** publishing a package to npm will need a build step, to be added when one is first published.
+
+## D16. A faulty interaction rejects the whole manifest
+
+- **Date:** 2026-11-28 (M1). **Status:** proposed; awaiting the project owner's review.
+- **Decision:** the validator skips an interaction only for an unknown trigger or action type, as FR-3 requires. Any other fault rejects the whole manifest. Field limits are listed in the data model.
+- **Alternative:** skip each faulty interaction and keep the rest. More forgiving, but a video would then show some of its buttons and silently lack others.
+- **Consequence:** stricter for publishers; the studio (M6) must validate before signing.

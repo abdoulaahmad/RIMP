@@ -21,6 +21,14 @@ Durations are estimates for one developer and are the least certain part of this
 | M6 | Studio | `apps/studio` | FR-33 to FR-35 | The trailer can be authored, signed and registered without editing JSON by hand | 1 week |
 | M7 | Benchmark and demo | Corpus, benchmark report, public demo | NFR-1 to NFR-6 | The test plan is executed and the report written | 1 to 2 weeks |
 
+### Status
+
+| ID | Status |
+| --- | --- |
+| M0 | Done 2026-11-28. See the [spike report](../03-design/spike-report-2026-11-28.md). |
+| M1 | Built 2026-11-28; awaiting the project owner's review. 122 unit tests and 9 browser tests pass in Chrome. The trailer has four hotspots, one per action type. Not yet tried in Firefox or Safari, or with a screen reader. |
+| M2 to M7 | Not started. |
+
 ## 2. Order and dependencies
 
 M0 runs first because its result can change M3 and M5. M1 and M2 do not depend on it and can start alongside. M4 needs the Vercel project and Neon database. M5 needs M2, M3 and M4.
@@ -47,7 +55,7 @@ The spike decodes with FFmpeg and hashes with the reference PDQ library. Compari
 - **Continuous integration:** type check, lint, unit tests and schema fixtures on every pull request.
 - **Environments:** local, Vercel preview per pull request, production.
 
-Specific tool choices (package manager, test runners) are made at the start of M1 and recorded in the decision log.
+Specific tool choices are recorded in the decision log (D15).
 
 ## 5. Definition of done
 

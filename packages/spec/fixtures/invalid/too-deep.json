@@ -1,0 +1,8 @@
+{
+  "description": "Nesting deeper than 8 levels",
+  "text": "{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}",
+  "expect": {
+    "accepted": false,
+    "code": "too_deep"
+  }
+}

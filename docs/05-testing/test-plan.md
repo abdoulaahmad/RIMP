@@ -4,7 +4,7 @@ Purpose: say how each requirement is shown to be met.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; no tests exist yet | 0.1 | 2026-11-28 |
+| Draft; TC-1 to TC-7 automated in M1 | 0.2 | 2026-11-28 |
 
 ## 1. Levels
 
@@ -17,6 +17,16 @@ Purpose: say how each requirement is shown to be met.
 | Security | The threats in the security design | Every pull request for automated cases; manual review before release |
 | Benchmark | Accuracy and speed on the corpus | M7, and after any change to recognition |
 | Accessibility | Keyboard, focus, names, reduced motion | Before each release |
+
+## 1.1 What exists so far
+
+| Tests | Where | Run with |
+| --- | --- | --- |
+| TC-3, parser limits | `packages/spec/test`, `packages/core/test`, 56 fixtures in `packages/spec/fixtures` | `npm test` |
+| TC-1, TC-2, TC-4 to TC-7 at unit level | `packages/web/test` (simulated browser) | `npm test` |
+| TC-1, TC-2, TC-4 to TC-6 end to end | `apps/demo/e2e` (Chrome) | `npm run test:e2e` |
+
+TC-1 covers FR-1 only so far; its FR-24 part belongs to recovery (M5). Firefox, Safari and screen-reader checks have not been done.
 
 ## 2. Functional tests
 

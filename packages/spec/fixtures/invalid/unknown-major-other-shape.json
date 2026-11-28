@@ -1,0 +1,11 @@
+{
+  "description": "Unknown major version with a different shape is still reported as unsupported, not as invalid",
+  "manifest": {
+    "version": "2.0",
+    "items": []
+  },
+  "expect": {
+    "accepted": false,
+    "code": "unsupported_version"
+  }
+}

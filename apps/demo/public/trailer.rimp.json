@@ -1,0 +1,83 @@
+{
+  "version": "0.2",
+  "mediaId": "urn:uuid:7b1d4c52-9a3e-4f60-8c21-5e0d6a9f3b17",
+  "revision": 1,
+  "publisher": "example.org",
+  "reference": {
+    "width": 1280,
+    "height": 720,
+    "durationMs": 24000
+  },
+  "expires": "2027-11-28T00:00:00Z",
+  "interactions": [
+    {
+      "id": "read-docs",
+      "start": 1000,
+      "end": 8000,
+      "region": {
+        "x": 0.36,
+        "y": 0.6,
+        "w": 0.28,
+        "h": 0.12
+      },
+      "trigger": "paused",
+      "label": "Read the docs",
+      "action": {
+        "type": "open_url",
+        "url": "https://example.org/"
+      }
+    },
+    {
+      "id": "copy-install",
+      "start": 8000,
+      "end": 16000,
+      "region": {
+        "x": 0.36,
+        "y": 0.6,
+        "w": 0.28,
+        "h": 0.12
+      },
+      "trigger": "paused",
+      "label": "Copy the install command",
+      "action": {
+        "type": "copy_text",
+        "text": "npm install @rimp/web"
+      }
+    },
+    {
+      "id": "about",
+      "start": 16000,
+      "end": 24000,
+      "region": {
+        "x": 0.14,
+        "y": 0.6,
+        "w": 0.32,
+        "h": 0.12
+      },
+      "trigger": "paused",
+      "label": "About this demo",
+      "action": {
+        "type": "show_info",
+        "title": "About this demo",
+        "body": "This trailer is an ordinary MP4 file.\nThe buttons you see while paused come from a separate manifest, matched to the video by time and position."
+      }
+    },
+    {
+      "id": "watch-again",
+      "start": 16000,
+      "end": 24000,
+      "region": {
+        "x": 0.54,
+        "y": 0.6,
+        "w": 0.32,
+        "h": 0.12
+      },
+      "trigger": "paused",
+      "label": "Watch again",
+      "action": {
+        "type": "seek",
+        "to": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "The text is not JSON",
+  "text": "{ version: 0.2 }",
+  "expect": {
+    "accepted": false,
+    "code": "not_json"
+  }
+}

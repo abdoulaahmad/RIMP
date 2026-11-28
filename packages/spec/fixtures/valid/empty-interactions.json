@@ -1,0 +1,21 @@
+{
+  "description": "An empty list is valid; it is how a publisher withdraws earlier revisions",
+  "manifest": {
+    "version": "0.2",
+    "mediaId": "urn:uuid:3f6c1c1e-0000-4000-8000-000000000000",
+    "revision": 1,
+    "publisher": "example.org",
+    "reference": {
+      "width": 1920,
+      "height": 1080,
+      "durationMs": 28000
+    },
+    "expires": "2099-01-01T00:00:00Z",
+    "interactions": []
+  },
+  "expect": {
+    "accepted": true,
+    "interactions": [],
+    "skipped": []
+  }
+}

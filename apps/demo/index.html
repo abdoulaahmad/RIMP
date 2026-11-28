@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RIMP demo</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #111827; background: #f8fafc; }
+      main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 26px; margin: 0 0 8px; }
+      .player { margin: 20px 0 8px; }
+      video { display: block; width: 100%; background: #000; border-radius: 8px; }
+      #status { font-size: 14px; color: #4b5563; }
+      .note { font-size: 14px; background: #fff7e0; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 14px; }
+      li { margin: 4px 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>RIMP demo</h1>
+      <p>
+        This is an ordinary video with an ordinary player. Pause it, and the buttons drawn in the
+        picture become real: they are described in a separate manifest and placed over the video
+        by time and position.
+      </p>
+      <div class="player">
+        <video id="trailer" src="/trailer.mp4" controls playsinline preload="metadata"></video>
+      </div>
+      <p id="status" role="status">Loading interactions…</p>
+      <h2>Try it</h2>
+      <ul>
+        <li>Pause in the first 8 seconds: a link, shown with its destination before it opens.</li>
+        <li>Pause between 8 and 16 seconds: text to copy, shown in full before it is copied.</li>
+        <li>Pause after 16 seconds: an information panel, and a jump back to the start.</li>
+        <li>With the keyboard: pause, then press Tab to reach the same actions as a list under the video.</li>
+      </ul>
+      <p class="note">
+        Milestone 1 of 7. The manifest is loaded from a file next to the video and is not yet
+        signature-checked. Signing arrives in milestone 2, and recovery for a video that has lost
+        its manifest in milestone 5.
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

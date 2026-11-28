@@ -1,0 +1,8 @@
+{
+  "description": "Top level is an array",
+  "manifest": [],
+  "expect": {
+    "accepted": false,
+    "code": "invalid"
+  }
+}

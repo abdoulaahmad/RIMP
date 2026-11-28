@@ -4,7 +4,7 @@ Purpose: define the manifest, the signed envelope, the fingerprint format and th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.0 | 2026-11-28 |
+| Approved 1.0; section 1 extended in M1 (version 1.1), additions awaiting the project owner's review | 1.1 | 2026-11-28 |
 
 All formats here are proposals. Field names and sizes are fixed at design review, then recorded as fixtures in `packages/spec`.
 
@@ -47,6 +47,32 @@ JSON. Times are integer milliseconds; intervals are half-open; coordinates are f
 | `region` | All values between 0 and 1; `x + w` and `y + h` at most 1. |
 | `trigger` | `paused` in the MVP. Unknown values: skip the interaction. |
 | `label` | Plain text, at most 80 characters. |
+
+### Rules settled in M1
+
+These were fixed while writing the validator and are recorded as fixtures in `packages/spec/fixtures`. They are proposals until reviewed (decision D16).
+
+| Field | Rule |
+| --- | --- |
+| `mediaId` | Lower-case hexadecimal. |
+| `revision` | From 1 to 2,147,483,647. |
+| `publisher` | Lower case, a bare domain with no scheme or path, at most 253 characters. |
+| `reference` | `width` and `height` from 1 to 16,384; `durationMs` from 1 to 86,400,000 (24 hours). |
+| `expires` | UTC with a `Z` suffix, and a date that exists. |
+| `interactions[].id` | 1 to 64 letters, digits, dots, hyphens or underscores. |
+| `trigger`, `action.type` | At most 32 characters. |
+| `label`, `show_info.title` | 1 to 80 characters, no control characters. |
+| `show_info.body`, `copy_text.text` | 1 to 2,000 characters. Tab and newline are allowed; other control characters are not. |
+| `open_url.url` | Absolute `https` address, at most 2,048 characters, with no user name or password. |
+| `seek.to` | From 0 to less than `durationMs`. |
+
+**What is skipped and what is rejected.** Only two things cause a single interaction to be skipped: an unknown `trigger` or an unknown `action.type`. Any other fault, in any interaction, rejects the whole manifest. A publisher's mistake then shows up as no interactions at all, rather than as a manifest that half works. Interaction ids must be unique even among skipped interactions.
+
+**Unknown fields** are ignored at every level and are not passed on to the rest of the player.
+
+**Parser limits (NFR-8):** 256 KB of text, 200 interactions, 8 levels of nesting. Size and depth are checked before the text is parsed.
+
+**Expiry** is not a parsing matter. An expired manifest is well-formed; the player declines to use it.
 
 ### Withdrawing a manifest
 

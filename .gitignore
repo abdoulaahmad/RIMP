@@ -9,3 +9,5 @@ dist/
 spike/.venv/
 spike/clips/
 spike/out/
+test-results/
+playwright-report/

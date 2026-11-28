@@ -1,0 +1,3438 @@
+{
+  "description": "More than 200 interactions",
+  "manifest": {
+    "version": "0.2",
+    "mediaId": "urn:uuid:3f6c1c1e-0000-4000-8000-000000000000",
+    "revision": 1,
+    "publisher": "example.org",
+    "reference": {
+      "width": 1920,
+      "height": 1080,
+      "durationMs": 28000
+    },
+    "expires": "2099-01-01T00:00:00Z",
+    "interactions": [
+      {
+        "id": "i0",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i1",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i2",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i3",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i4",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i5",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i6",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i7",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i8",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i9",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i10",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i11",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i12",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i13",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i14",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i15",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i16",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i17",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i18",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i19",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i20",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i21",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i22",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i23",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i24",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i25",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i26",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i27",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i28",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i29",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i30",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i31",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i32",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i33",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i34",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i35",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i36",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i37",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i38",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i39",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i40",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i41",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i42",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i43",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i44",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i45",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i46",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i47",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i48",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i49",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i50",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i51",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i52",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i53",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i54",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i55",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i56",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i57",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i58",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i59",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i60",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i61",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i62",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i63",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i64",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i65",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i66",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i67",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i68",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i69",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i70",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i71",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i72",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i73",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i74",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i75",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i76",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i77",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i78",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i79",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i80",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i81",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i82",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i83",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i84",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i85",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i86",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i87",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i88",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i89",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i90",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i91",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i92",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i93",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i94",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i95",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i96",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i97",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i98",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i99",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i100",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i101",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i102",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i103",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i104",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i105",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i106",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i107",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i108",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i109",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i110",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i111",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i112",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i113",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i114",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i115",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i116",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i117",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i118",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i119",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i120",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i121",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i122",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i123",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i124",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i125",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i126",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i127",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i128",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i129",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i130",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i131",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i132",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i133",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i134",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i135",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i136",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i137",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i138",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i139",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i140",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i141",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i142",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i143",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i144",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i145",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i146",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i147",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i148",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i149",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i150",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i151",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i152",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i153",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i154",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i155",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i156",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i157",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i158",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i159",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i160",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i161",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i162",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i163",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i164",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i165",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i166",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i167",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i168",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i169",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i170",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i171",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i172",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i173",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i174",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i175",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i176",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i177",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i178",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i179",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i180",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i181",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i182",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i183",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i184",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i185",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i186",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i187",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i188",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i189",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i190",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i191",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i192",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i193",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i194",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i195",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i196",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i197",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i198",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i199",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      },
+      {
+        "id": "i200",
+        "start": 12000,
+        "end": 18000,
+        "region": {
+          "x": 0.35,
+          "y": 0.7,
+          "w": 0.3,
+          "h": 0.1
+        },
+        "trigger": "paused",
+        "label": "Download SDK",
+        "action": {
+          "type": "open_url",
+          "url": "https://example.org/download"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "accepted": false,
+    "code": "too_many_interactions"
+  }
+}
