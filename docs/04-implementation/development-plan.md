@@ -1,0 +1,71 @@
+# Development plan
+
+Purpose: say what is built, in what order, and when each piece counts as done.
+
+| Status | Version | Date |
+| --- | --- | --- |
+| Draft | 0.1 | 2026-11-28 |
+
+Durations are estimates for one developer and are the least certain part of this plan.
+
+## 1. Milestones
+
+| ID | Milestone | Delivers | Requirements | Done when | Estimate |
+| --- | --- | --- | --- | --- | --- |
+| M0 | Feasibility spike | A throwaway script and a short written result | Informs FR-15 to FR-21 | We know whether similar clips stay apart, whether trims are recovered, and how much of each timeline has usable frames | 2 to 3 days |
+| M1 | Manifest and sidecar player | `spec`, `core`, `web`, first `apps/demo` | FR-1 to FR-8, NFR-7, NFR-8 | The trailer's three hotspots work from a sidecar manifest; all fixtures pass | 1 week |
+| M2 | Trust | `trust` | FR-9 to FR-14 | Tests reject bad signatures, unpinned publishers, unsafe links, unsafe clipboard text and lower revisions | 1 week |
+| M3 | Fingerprinting | `fingerprint` | FR-15 to FR-19 | PDQ output matches the reference test vectors; a transcoded copy hashes close to its original | 1 week |
+| M4 | Registry | `services/registry`, migrations | FR-27 to FR-32 | A registered video resolves from a handful of frames on a deployed preview | 1 week |
+| M5 | Recovery | `recovery`, wired into `web` | FR-20 to FR-26 | The stripped, trimmed, resized trailer shows correct hotspots; an unknown video shows none | 1 to 2 weeks |
+| M6 | Studio | `apps/studio` | FR-33 to FR-35 | The trailer can be authored, signed and registered without editing JSON by hand | 1 week |
+| M7 | Benchmark and demo | Corpus, benchmark report, public demo | NFR-1 to NFR-6 | The test plan is executed and the report written | 1 to 2 weeks |
+
+## 2. Order and dependencies
+
+M0 runs first because its result can change M3 and M5. M1 and M2 do not depend on it and can start alongside. M4 needs the Vercel project and Neon database. M5 needs M2, M3 and M4.
+
+**Decision point after M0:** if frame hashes cannot tell similar recordings apart, add audio fingerprints to M3 and M5, or narrow the scope, before going further.
+
+## 3. M0 in detail
+
+1. Collect about 10 screen recordings, including two or three of the same application.
+2. Produce variants: recompressed, resized to 720p and 360p, trimmed, and sent through at least two messaging platforms.
+3. Confirm the platform copies really have lost their metadata.
+4. Hash originals and variants at two frames per second.
+5. Measure: distance between matching frames; distance between different clips of the same application; offset recovered against the known trim; share of frames with usable quality.
+6. Write one page of results and a recommendation.
+
+The spike decodes with FFmpeg and hashes with the reference PDQ library. Comparing two browsers needs the browser implementation, so that check is part of M3.
+
+## 4. Tools and conventions
+
+- **Language and build:** TypeScript, a workspace monorepo, Vite for apps.
+- **Tests:** a unit test runner for packages; a browser test runner for `web`, `fingerprint` and the apps.
+- **Version control:** Git, short-lived branches, one milestone slice per pull request.
+- **Commits and pull requests:** name the requirement IDs they address.
+- **Continuous integration:** type check, lint, unit tests and schema fixtures on every pull request.
+- **Environments:** local, Vercel preview per pull request, production.
+
+Specific tool choices (package manager, test runners) are made at the start of M1 and recorded in the decision log.
+
+## 5. Definition of done
+
+A milestone slice is done when:
+
+- the code is reviewed and merged;
+- unit tests cover the requirement IDs it claims;
+- the relevant document is updated in the same change;
+- nothing is reported as working that was not run.
+
+## 6. Prerequisites
+
+| Item | Needed for | Status |
+| --- | --- | --- |
+| Node.js on the development machine | Everything from M1 | Installed: 26.13.1 (LTS), under the home directory |
+| Spike tooling (`spike/`) | M0 | Ready; tested on synthetic clips only |
+| Git repository | Everything | Not initialised |
+| Sample screen recordings and messaging round trips | M0 | Not provided; instructions in `spike/README.md` |
+| Vercel project | Preview deployments, M4 | Not created |
+| Neon database | M4 | Not created |
+| Publisher key pair for the demo | M2 | Generated during M2 |

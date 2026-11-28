@@ -1,0 +1,114 @@
+# Decision log
+
+Purpose: record choices that would be expensive to reverse, with the alternatives considered.
+
+| Status | Version | Date |
+| --- | --- | --- |
+| Living document | 0.1 | 2026-11-28 |
+
+Add a new entry rather than rewriting an old one. To reverse a decision, add an entry that supersedes it.
+
+## D1. Trust comes from keys pinned by the host
+
+- **Date:** 2026-11-28. **Status:** accepted.
+- **Decision:** the player activates manifests only from publisher keys listed in the host's trust policy.
+- **Why:** a signature shows who signed, not who owns the video. With an open registry, an attacker's validly signed manifest for the same video passes every check.
+- **Alternatives:** a global registry with verified identities (does not stop substitution); asking the viewer to choose between publishers (they cannot judge).
+- **Consequence:** a player cannot recover videos from publishers it has not been told about.
+
+## D2. The signature covers the fingerprint, not the file
+
+- **Date:** 2026-11-28. **Status:** accepted.
+- **Decision:** the envelope signs the manifest together with the SHA-256 digest of the fingerprint block.
+- **Why:** a file digest breaks on the first transcode, which is the case recovery exists for. The fingerprint describes what the video looks like, which survives.
+- **Alternatives:** signing a file digest (useless after transcoding); inlining all descriptors in the payload (large for long videos).
+- **Consequence:** the player must fetch the fingerprint block and compare its own frames against it.
+
+## D3. JWS with Ed25519, signing exact bytes
+
+- **Date:** 2026-11-28. **Status:** accepted for the MVP.
+- **Decision:** envelopes are compact JWS, `alg: EdDSA`.
+- **Why:** an existing format with library support; signing the bytes as sent avoids defining a canonical JSON form.
+- **Alternatives:** a custom envelope with canonical JSON (more to specify and get wrong); a C2PA assertion (see D8).
+
+## D4. Recognition by PDQ frame hashes with offset voting
+
+- **Date:** 2026-11-28. **Status:** provisional, pending the feasibility spike.
+- **Decision:** sample frames, hash with PDQ, match by Hamming distance, and vote on the time offset.
+- **Why:** it matches frame by frame, so trimmed clips work; the same hash serves images later; it is small enough for a browser.
+- **Alternatives:** whole-video hashes such as TMK+PDQF (poor for trimmed clips); learned copy-detection models (heavy in a browser); audio fingerprints (held as the fallback, since they tell similar screen recordings apart better).
+- **Consequence:** cropped or overlaid video is not recognised. Similar recordings of one application may be confused; the spike measures this.
+
+## D5. Fingerprints are computed in the browser
+
+- **Date:** 2026-11-28. **Status:** accepted.
+- **Decision:** the studio and the player use the same in-browser fingerprint code.
+- **Why:** Vercel functions are a poor place for video decoding; using one code path on both sides keeps hashes consistent; raw video never leaves the device.
+- **Alternatives:** FFmpeg on a server at registration (needs different hosting and a second decoder path).
+- **Consequence:** browsers may decode slightly differently. The spike includes a cross-browser check.
+
+## D6. Vercel for hosting and Neon for the database
+
+- **Date:** 2026-11-28. **Status:** accepted (project owner's choice).
+- **Decision:** static apps and registry functions on Vercel; Postgres on Neon; descriptor search in the database.
+- **Why:** Vercel functions keep no state and have no permanent disk, so SQLite and an in-memory index are unsuitable. Postgres can hold records and searchable hashes together.
+- **Alternatives:** a long-running Node.js server with SQLite and an in-memory index (the whitepaper's original prototype stack).
+- **Consequence:** the registry is stateless and portable. Video delivery at scale needs a separate host.
+
+## D7. Registries are run by publishers
+
+- **Date:** 2026-11-28. **Status:** accepted for the MVP.
+- **Decision:** each publisher runs, or is given, a registry for their own videos. There is no central RIMP registry.
+- **Why:** a central registry must decide who may claim which video, and sees what everyone watches. It follows from D1.
+- **Alternatives:** a central registry; a shared directory that only points to owner registries (possible later).
+
+## D8. C2PA is evaluated after the MVP
+
+- **Date:** 2026-11-28. **Status:** deferred.
+- **Decision:** the MVP uses its own envelope (D3).
+- **Why:** C2PA already defines signed manifests in MP4 and fingerprint-based recovery, but adopting it adds certificate handling and a large specification before the core hypothesis is tested.
+- **Revisit when:** the MVP benchmark is complete.
+
+## D9. The MVP's recovery surface is a web page embedding the player
+
+- **Date:** 2026-11-28. **Status:** accepted for the MVP.
+- **Decision:** the demo plays a re-hosted, stripped copy on a page we control.
+- **Why:** it needs no extension permissions and no platform cooperation.
+- **Alternatives:** a browser extension (broader reach, more permissions); a standalone app.
+
+## D10. MP4 embedding is moved after the benchmark
+
+- **Date:** 2026-11-28. **Status:** accepted.
+- **Decision:** the manifest is not embedded in the file for the MVP.
+- **Why:** it is the least novel part, and a browser cannot read container boxes from a video element without fetching the file a second time.
+
+## D11. Every manifest has an expiry
+
+- **Date:** 2026-11-28 (design review). **Status:** accepted; approved by the project owner on 2026-11-28.
+- **Decision:** `expires` is required. The studio defaults to one year.
+- **Why:** the registry is untrusted and can serve an old revision to a device that has never seen the newer one. Expiry is the only bound on that.
+- **Alternatives:** optional expiry (unbounded exposure for manifests that omit it).
+- **Consequence:** publishers must re-sign before expiry or their interactions stop working.
+
+## D12. A publisher withdraws a manifest by signing a higher revision
+
+- **Date:** 2026-11-28 (design review). **Status:** accepted; approved by the project owner on 2026-11-28.
+- **Decision:** withdrawal is a signed revision, with an empty interaction list if nothing should remain. The registry's `revoked_at` flag stays as the operator's takedown switch only.
+- **Why:** an unsigned "revoked" flag from an untrusted registry can be forged or withheld. A signed higher revision cannot be forged and is enforced by the existing revision rule.
+- **Alternatives:** a separate signed revocation list (more to build for the same effect).
+
+## D13. The player samples frames with a hidden second video element
+
+- **Date:** 2026-11-28 (design review). **Status:** provisional, pending the feasibility spike.
+- **Decision:** a hidden, muted video element on the same source seeks to sample points; the studio uses the same sampler.
+- **Why:** it works in all three target browsers with no demuxer and does not disturb the visible playback.
+- **Alternatives:** capturing frames during normal playback (recovery would wait on viewing time); WebCodecs with a demuxer (faster, more code, held as the fallback).
+- **Consequence:** seeks are slow, so the 2-second recovery target may not be met (risk R12).
+
+## D14. Defaults settled in the design review
+
+- **Date:** 2026-11-28 (design review). **Status:** accepted; approved by the project owner on 2026-11-28.
+- **Cache lifetime:** 24 hours unless the host sets another value.
+- **`seek`:** no confirmation, since it has no effect outside the player.
+- **Publisher's own domain:** the publisher's domain and its subdomains, as defined in the data model.
+- **Key identifiers:** unique per publisher, not globally.

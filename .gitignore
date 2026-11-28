@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+.DS_Store
+
+# Feasibility spike: local environment, clips and generated output
+spike/.venv/
+spike/clips/
+spike/out/
