@@ -99,7 +99,7 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D13. The player samples frames with a hidden second video element
 
-- **Date:** 2026-11-28 (design review). **Status:** provisional. The spike decoded with FFmpeg and did not test browsers; seek timing is measured in M3.
+- **Date:** 2026-11-28 (design review). **Status:** provisional. Sprint 2 measured 22 to 95 ms per frame on the demo trailer in three browser engines, so 12 samples take 0.3 to 1.1 seconds. Long recordings with sparse keyframes have not been measured; the decision is confirmed or changed in sprint 4.
 - **Decision:** a hidden, muted video element on the same source seeks to sample points; the studio uses the same sampler.
 - **Why:** it works in all three target browsers with no demuxer and does not disturb the visible playback.
 - **Alternatives:** capturing frames during normal playback (recovery would wait on viewing time); WebCodecs with a demuxer (faster, more code, held as the fallback).
@@ -134,3 +134,11 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Revision memory:** kept in IndexedDB, in the store the cache will later share.
 - **Unsigned manifests:** refused unless the host sets an explicit development option, which is off by default.
 - **Protocol specification:** a standalone document, `spec/rimp-0.2.md`, grows with each sprint and replaces the whitepaper at version 0.2.
+
+## D18. Every frame is resampled to 256 by 256 before hashing
+
+- **Date:** 2026-11-28 (sprint 2). **Status:** accepted on measurement; for the project owner's review.
+- **Decision:** luminance is computed with integer weights, the content box is cut out at the video's own resolution, and the result is resampled to 256 by 256 by area averaging before PDQ runs. The browser is never asked to scale a frame.
+- **Alternative tried:** averaging down in whole-pixel blocks to at most 512 on the longer side and letting PDQ reduce from there. A 360-line copy of the trailer then measured about 20 bits from its 720-line original, against a match limit of 31.
+- **Why:** PDQ's own reduction uses a filter whose width depends on the input size, so copies at different resolutions are filtered differently. With a fixed input size the same copy measured 2 bits.
+- **Consequence:** a reference fingerprint and a query must both follow section 10.1 of the specification exactly. Fingerprints made by other PDQ tools are not interchangeable with ours unless they prepare frames the same way.

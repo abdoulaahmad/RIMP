@@ -4,7 +4,7 @@ Specification, version 0.2, working draft.
 
 | Status | Date |
 | --- | --- |
-| Draft. Sections 3 to 9 are implemented and tested. Sections 10 to 12 are placeholders. | 2026-11-28 |
+| Draft. Sections 3 to 10 are implemented and tested. Sections 11 and 12 are placeholders. | 2026-11-28 |
 
 This document is written for anyone implementing a RIMP player, publishing tool or registry. It does not depend on the reference implementation in this repository. Where the two disagree, that is a defect in one of them and should be reported.
 
@@ -228,7 +228,65 @@ The registry interface for this is in section 11.
 
 ## 10. Fingerprint
 
-*To be specified in sprint 2.* The payload's `fingerprint` member is `{ "algorithm": "pdq-256", "count": <records>, "sha256": "<base64url digest of the fingerprint block>" }`. The computation of descriptors and the block's binary layout are drafted in `docs/03-design/data-model.md`, section 3.
+A fingerprint describes what a video looks like, as a list of descriptors: one 256-bit perceptual hash per sampled frame. It is what lets a player recognise a copy whose bytes have all changed.
+
+### 10.1 From a frame to a descriptor
+
+Given a decoded frame as 8-bit RGB at the video's own size. A decoder MUST NOT be asked to scale the frame, since decoders and browsers scale differently.
+
+1. **Luminance.** For each pixel, `Y = (77 R + 150 G + 29 B + 128) >> 8`, an integer from 0 to 255.
+2. **Content box.** Remove black bars (section 10.2).
+3. **Resample.** Reduce or enlarge the content box to exactly 256 by 256 values by area averaging: output value (i, j) is the mean of the source rectangle `[j W / 256, (j + 1) W / 256) x [i H / 256, (i + 1) H / 256)`, where a source pixel partly inside the rectangle counts in proportion to the part inside. The picture's shape is not preserved, and need not be.
+4. **Hash.** Apply PDQ to the 256 by 256 luminance values, giving a 256-bit hash and a quality from 0 to 100. PDQ is as defined by its reference implementation (Meta, ThreatExchange `pdq/cpp`), including its 32-bit floating-point arithmetic.
+
+The hash is written as 32 bytes in the order of PDQ's standard hexadecimal form.
+
+*Rationale for step 3.* PDQ reduces its input to 64 by 64 with a filter whose width depends on the input size. Left to do that from each video's own resolution, a 360-line copy of a 720-line video measured about 20 bits from its original; with step 3 it measured 2.
+
+### 10.2 Black bars
+
+Bars are found per video, not per frame, because a dark scene is indistinguishable from a bar within one frame.
+
+1. Over a set of frames spread through the video, record for each row and each column the highest luminance seen.
+2. The content box runs from the first to the last row whose peak is above 24, and likewise for columns.
+3. A bar thinner than 1% of the frame's height or width is treated as picture.
+4. If no row or column is above 24, the whole frame is used.
+
+The box SHOULD be exact to the pixel. Measured on a synthetic screen, a box wrong by 0.25% of the height cost about 10 bits, by 1% about 20, and by 3% more than the match limit.
+
+### 10.3 Sampling
+
+- **Reference fingerprint (publisher).** One descriptor every 500 ms from time 0, at the frame displayed at that time. A publisher MAY add descriptors at other times, for example just after a scene change.
+- **Query (player).** Any frames; the reference implementation takes 12 spread evenly.
+- Descriptors with quality below 50 are discarded. A publishing tool SHOULD report the share of the 500 ms grid left without a descriptor.
+
+### 10.4 Comparing
+
+The distance between two descriptors is the number of differing bits. Two frames **match** at a distance of 31 or less. The thresholds 50 and 31 are PDQ's customary values and have not yet been calibrated for this use.
+
+### 10.5 Fingerprint block
+
+A fingerprint is stored and transmitted as a binary block. Integers are little-endian.
+
+| Offset | Size | Field |
+| --- | --- | --- |
+| 0 | 4 | ASCII `RFP1` |
+| 4 | 1 | Algorithm: 1 = PDQ, 256 bits |
+| 5 | 3 | Zero |
+| 8 | 4 | Record count |
+| 12 | 37 x count | Records |
+
+Each record is a 32-byte hash, a 4-byte time in milliseconds, and a 1-byte quality from 0 to 100. Records are in strictly increasing order of time. A reader MUST reject a block whose length does not equal 12 + 37 x count, or that breaks any rule here.
+
+### 10.6 Binding to a manifest
+
+The envelope payload's `fingerprint` member is:
+
+```json
+{ "algorithm": "pdq-256", "count": 48, "sha256": "<base64url SHA-256 of the block, 43 characters>" }
+```
+
+The block travels beside the envelope. A verifier that uses the block MUST check that its SHA-256 digest and record count equal the signed values. The signature then covers what the video looks like, which survives re-encoding, where a digest of the video file would not.
 
 ## 11. Registry interface
 
@@ -251,6 +309,8 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 5, 6.2 | `packages/trust/test/envelope.test.ts`, including the RFC 8037 test vector |
 | 6.1, 7, 8.1 | `packages/trust/test/policy-rules.test.ts` |
 | 6.3, 8.2 to 8.4, 9 | `packages/web/test`; `apps/demo/e2e` |
+| 10.1 step 4 | `packages/fingerprint/test/pdq.test.ts`: 36 images hashed bit for bit as the reference implementation does |
+| 10.1 to 10.6 | `packages/fingerprint/test/frame-block.test.ts`; `apps/demo/e2e/fingerprint.spec.ts` in three browser engines |
 
 ## 14. Security considerations
 
@@ -265,3 +325,4 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | Version | Change |
 | --- | --- |
 | 0.2 draft, 2026-11-28 | First standalone specification: manifest, actions, envelope, trust, action rules, revisions, presentation. Supersedes the whitepaper draft 0.1 for these topics. |
+| 0.2 draft, 2026-11-28 | Section 10 added: fingerprint computation, block format and binding. |

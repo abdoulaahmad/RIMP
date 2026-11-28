@@ -4,7 +4,7 @@ Purpose: describe the parts of the MVP, what each is responsible for, and how th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.0 | 2026-11-28 |
+| Approved | 1.1 | 2026-11-28 |
 
 Requirement IDs refer to the [SRS](../02-requirements/srs.md). Reasons for the main choices are in the [decision log](decision-log.md).
 
@@ -94,7 +94,7 @@ Frames are read by drawing a video element to a canvas. This needs the media to 
 
 - **Player:** a second, hidden, muted video element on the same source seeks to a spread of timestamps and captures one frame at each. The visible element is not disturbed. The number of samples starts at 12 and is tuned from spike data.
 - **Studio:** the same sampler steps through the whole video on the 500 ms grid. This is slow, perhaps a minute or two for a five-minute video, which is acceptable for authoring.
-- **Scaling:** the frame is drawn to a fixed intermediate size and reduced to the PDQ input by our own filter, not the browser's, so that browsers agree.
+- **Scaling:** the frame is drawn at the video's own size, with no scaling by the browser. Our own code computes luminance, cuts out the content box, and resamples it to 256 by 256 by area averaging before PDQ runs (decision D18; specification section 10.1).
 - **Black bars:** bars are located to within 0.25% of the frame's width and height, and the content is cut out at source resolution before it is reduced. In the feasibility spike, an error of about 1% cut matching on padded copies from 94% to 61%.
 - **Frames at rest:** the player prefers sample points where the picture is not changing, by comparing each candidate frame with one a few frames later and skipping those that differ. In the spike, frames captured during scrolling matched poorly.
 

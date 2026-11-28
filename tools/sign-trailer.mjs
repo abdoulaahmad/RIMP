@@ -11,6 +11,7 @@ const keyFile = new URL("keys/demo-private.jwk", root);
 const manifestFile = new URL("apps/demo/public/trailer.rimp.json", root);
 const envelopeFile = new URL("apps/demo/public/trailer.rimp.jws", root);
 const policyFile = new URL("apps/demo/src/trust-policy.json", root);
+const fingerprintFile = new URL("apps/demo/public/trailer.rfp", root);
 
 const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
 
@@ -28,7 +29,17 @@ const privateKey = await crypto.subtle.importKey("jwk", jwk, { name: "Ed25519" }
 
 const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
 const header = b64url(JSON.stringify({ alg: "EdDSA", kid: KID, typ: "rimp+jws" }));
-const payload = b64url(JSON.stringify({ manifest }));
+// Bind the manifest to the trailer's fingerprint when there is one (tools/fingerprint-trailer.mjs).
+let fingerprint;
+if (existsSync(fingerprintFile)) {
+  const block = readFileSync(fingerprintFile);
+  fingerprint = {
+    algorithm: "pdq-256",
+    count: block.readUInt32LE(8),
+    sha256: b64url(await crypto.subtle.digest("SHA-256", block)),
+  };
+}
+const payload = b64url(JSON.stringify(fingerprint ? { manifest, fingerprint } : { manifest }));
 const signature = await crypto.subtle.sign({ name: "Ed25519" }, privateKey, Buffer.from(`${header}.${payload}`));
 writeFileSync(envelopeFile, `${header}.${payload}.${b64url(signature)}\n`);
 
@@ -38,4 +49,4 @@ const policy = {
   cacheLifetimeHours: 24,
 };
 writeFileSync(policyFile, JSON.stringify(policy, null, 2) + "\n");
-console.log(`signed revision ${manifest.revision} for ${manifest.publisher} with key ${KID}`);
+console.log(`signed revision ${manifest.revision} for ${manifest.publisher} with key ${KID}${fingerprint ? `, bound to ${fingerprint.count} fingerprint records` : ""}`);

@@ -128,3 +128,44 @@ Built on the day the sprint was approved, ahead of its planned dates. Awaiting t
 - **Not done:** Safari proper; a screen reader; envelope and policy cases as shared fixture files (the specification says so).
 - **Carried forward:** the real registry lookup for FR-13 (sprint 3); re-signing the trailer with its fingerprint (sprint 2).
 - **To change:** a file-writing step turned invisible characters in source into literal characters and broke a regular expression. Source files now use escapes for them, and the fix was checked by the tests that depend on them.
+
+### Sprint 2 (2026-11-28): Fingerprinting (M3)
+
+Built on the same day as sprint 1, ahead of its planned dates. No detailed backlog was approved beforehand; the items below are the outline from section 5. Awaiting the project owner's review.
+
+| Item | Requirement | Result |
+| --- | --- | --- |
+| PDQ in TypeScript | FR-15 | Done. 36 test images hash bit for bit as Meta's reference implementation does |
+| Frame sampling in the browser | FR-15 | Done, with a hidden second video element, drawn at the video's own size |
+| Black-bar removal | FR-16 | Done. Bars found per video, exact to the pixel on the test copy |
+| Quality filter and coverage | FR-17 | Done |
+| Binary block and digest | FR-18 | Done. The trailer's fingerprint is 48 records, 1,788 bytes, and the trailer's envelope is now signed over its digest |
+| Scene-change samples | FR-19 (Should) | Works, but the setting is not calibrated: the default finds the trailer's cut at 16 s and misses the one at 8 s |
+| Seek timing | Risk R12 | Measured on the trailer only; see below |
+| Specification | | Section 10 written |
+
+**Measurements**
+
+On the eight phone recordings from the spike, using the TypeScript code with FFmpeg as the decoder:
+
+| Copies | Frames matching the original | Median distance | Worst frame |
+| --- | --- | --- | --- |
+| WhatsApp (8 copies) | 100% in every copy | 4 to 10 bits | 18 bits |
+| Resized to 360 wide, 720 wide, recompressed, padded with bars (8 each) | 95.5% on average; 100% in five clips, 84% to 96% in three | 2 to 10 bits | over 100 bits in those three clips |
+
+- The three clips that fall short do so by the same amount in every kind of copy, including recompression at full size, so resolution and bars are not the cause. The spike saw the same 95%. The likely cause is which frame is picked at a sampling instant during scrolling; this was not verified.
+- Different clips: of 89,992 pairs of frames from different clips, 23 match, all between the two recordings of the same Quran app.
+
+In browsers, on the demo trailer:
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Distance from the reference fingerprint, median and worst | 6, 12 | 6, 12 | 6, 14 |
+| Padded 640 by 640 copy, median and worst | 6, 18 | 8, 18 | 6, 18 |
+| 12 samples of a trimmed 426 by 240 copy, total time | 0.27 s | 1.14 s | 0.45 s |
+
+- **Tests:** 274 unit tests; 60 browser tests (20 in each of three engines).
+- **Found along the way:** letting PDQ reduce each frame from its own resolution put a 360-line copy of the trailer about 20 bits from its original. Resampling every frame to 256 by 256 first, with our own area-averaging filter, brought that to 2 (decision D18).
+- **Not shown:** seek timing on long recordings with sparse keyframes; decoding differences between browsers on real recordings (only the trailer was fingerprinted in browsers); Safari itself.
+- **Carried forward:** calibrating the scene-change setting, the match limit and the quality limit (sprint 7); preferring frames at rest (sprint 5).
+- **To change:** this sprint ran without an approved detailed backlog. Sprint 3 gets one before work starts.

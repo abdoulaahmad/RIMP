@@ -2,6 +2,7 @@
 // sign envelopes with a throwaway key and attach the player with any policy.
 import { attachRimp, type RimpStatus } from "@rimp/web";
 import { encodeBase64Url, signEnvelope } from "@rimp/trust";
+import { fingerprintVideo, openFrameGrabber, sampleVideo, toHex } from "@rimp/fingerprint";
 
 export interface Scenario {
   /** Private key that signs the envelope. */
@@ -42,5 +43,37 @@ async function run(s: Scenario): Promise<RimpStatus> {
   return attachRimp(video, { ...(trustPolicy ? { trustPolicy } : {}), envelope }).ready;
 }
 
-(window as unknown as { run: typeof run }).run = run;
+/** Fingerprint a whole video in this browser, as a publishing tool would. */
+async function fingerprint(src: string, sceneChangeBits?: number) {
+  const grabber = await openFrameGrabber(src);
+  try {
+    const r = await fingerprintVideo(grabber, sceneChangeBits === undefined ? {} : { sceneChangeBits });
+    return {
+      width: grabber.width,
+      height: grabber.height,
+      durationMs: grabber.durationMs,
+      blockHex: toHex(r.block),
+      coverage: r.coverage,
+      discarded: r.discarded,
+      box: r.box,
+      sceneChanges: r.sceneChanges,
+      timing: r.timing,
+    };
+  } finally {
+    grabber.close();
+  }
+}
+
+/** Describe a few frames, as the player will for recovery. */
+async function sample(src: string, count: number) {
+  const grabber = await openFrameGrabber(src);
+  try {
+    const r = await sampleVideo(grabber, count);
+    return { descriptors: r.descriptors.map((d) => ({ timeMs: d.timeMs, quality: d.quality, hashHex: toHex(d.hash) })), box: r.box, timing: r.timing };
+  } finally {
+    grabber.close();
+  }
+}
+
+Object.assign(window, { run, fingerprint, sample });
 document.body.dataset.ready = "true";

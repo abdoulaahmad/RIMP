@@ -4,7 +4,7 @@ Purpose: say how each requirement is shown to be met.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; TC-1 to TC-7 and ST-1, ST-3, ST-5 to ST-9 automated | 0.3 | 2026-11-28 |
+| Draft; TC-1 to TC-9 and ST-1, ST-3, ST-5 to ST-9 automated | 0.4 | 2026-11-28 |
 
 ## 1. Levels
 
@@ -28,6 +28,7 @@ Purpose: say how each requirement is shown to be met.
 | ST-1 (player side), ST-3, ST-5, ST-6, ST-9 | `packages/trust/test`, `packages/web/test/trust.test.ts` | `npm test` |
 | ST-1, ST-3 in real browsers, with revision memory across page loads | `apps/demo/e2e/trust.spec.ts` | `npm run test:e2e` |
 | ST-7, ST-8 | `packages/web/test/player.test.ts`, `apps/demo/e2e/demo.spec.ts` | both |
+| TC-8, TC-9 | `packages/fingerprint/test` (PDQ against reference vectors, bars, block format, coverage); `apps/demo/e2e/fingerprint.spec.ts` in three engines | both |
 
 ST-3's revocation part and ST-12 use a stand-in for the registry until sprint 3.
 

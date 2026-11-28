@@ -9,5 +9,6 @@
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
-  "dependencies": { "@rimp/web": "*" }
+  "dependencies": { "@rimp/web": "*" },
+  "devDependencies": { "@rimp/fingerprint": "*", "@rimp/trust": "*" }
 }

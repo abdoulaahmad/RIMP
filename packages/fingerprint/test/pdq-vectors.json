@@ -1,0 +1,299 @@
+{
+ "source": "pdqhash 0.2.9",
+ "vectors": [
+  {
+   "pattern": "gradient",
+   "width": 64,
+   "height": 64,
+   "hash": "2aaa67dfd04125558cfb5a0ac4aa519fcb4178958a3359eacf125146cf3d79e2",
+   "quality": 44
+  },
+  {
+   "pattern": "checker",
+   "width": 64,
+   "height": 64,
+   "hash": "1134a78d2d2f2fa72da758722f8750785a7aa50d527a872f72507ada0d2d7070",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 64,
+   "height": 64,
+   "hash": "464e90fb507a507a6f84125b58f255aa413e2ad5270d6da410fb2f85af056f04",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 64,
+   "height": 64,
+   "hash": "f2ddd2f50088fd50108d102ec3341100c8ddd2fd1cd4d0efacddccdd53d4e8ff",
+   "quality": 0
+  },
+  {
+   "pattern": "bars",
+   "width": 64,
+   "height": 64,
+   "hash": "915555550e6a19557aaa61555555cd5d4d55b4a07d55d5559555d5559415d555",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 64,
+   "height": 64,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 100,
+   "height": 80,
+   "hash": "0180a107512fa15001ce05571bab07d71ca995563fef3d5fcabe71f1eabe2764",
+   "quality": 15
+  },
+  {
+   "pattern": "checker",
+   "width": 100,
+   "height": 80,
+   "hash": "a8bf00315740a0bf5740584ba8bf083fa8bfa8bfa8bfa83f5740a8bf5740f04f",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 100,
+   "height": 80,
+   "hash": "2fc5d43aced52bc53b44b2ef712e4d50c4bbcc32312e2bc5d43ad43a312ad43a",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 100,
+   "height": 80,
+   "hash": "7ed874da80265fdd31a25fd9a022a022f022cfdda022f6515f5d5edd5f990127",
+   "quality": 5
+  },
+  {
+   "pattern": "bars",
+   "width": 100,
+   "height": 80,
+   "hash": "f3a9dd36d576ae892a896ec966d9aa8955366ec92a8991266689aa89a8cbaac9",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 100,
+   "height": 80,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 256,
+   "height": 256,
+   "hash": "aaab5554aaab5555aaaa5555aaaa5555aaab5550aaaa5555aaaa5114eafb6a8a",
+   "quality": 44
+  },
+  {
+   "pattern": "checker",
+   "width": 256,
+   "height": 256,
+   "hash": "2aaa2aaafd552aaad5552aaad5552aaad5552aaad5552aaad5552aaad5552aaa",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 256,
+   "height": 256,
+   "hash": "57dfa820baaaa8a0aeb2baaabaaaaabaace0ac60baaaa530aeb2f828baaaf81d",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 256,
+   "height": 256,
+   "hash": "a177769ac586569a05977e1a5797aa1a7a178068805fdfa8557aaaa0ffa89aa0",
+   "quality": 100
+  },
+  {
+   "pattern": "bars",
+   "width": 256,
+   "height": 256,
+   "hash": "29f123dfdc20275fdc202bcad430d41fdc61561fc161c3df9c20d35fdc20561f",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 256,
+   "height": 256,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 640,
+   "height": 360,
+   "hash": "5fffaaaa8aaaeaaa88aaebfa008245018abf07faaf7d28568e3d29b48d403873",
+   "quality": 28
+  },
+  {
+   "pattern": "checker",
+   "width": 640,
+   "height": 360,
+   "hash": "abaa2baaabaaabaaabaa29aaabaaab82abaa2baaabaa2b82a3aaabaa23a8ab80",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 640,
+   "height": 360,
+   "hash": "6355e255d7f537f76215c000c204c455b7ff6004f4f563d7c215c3552bff6205",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 640,
+   "height": 360,
+   "hash": "c627a22d8b72d236d832ce32589b9c736d9908f2b609e51c9876df266d88dc63",
+   "quality": 100
+  },
+  {
+   "pattern": "bars",
+   "width": 640,
+   "height": 360,
+   "hash": "30045fffb004b0004babf0055bfbb00558034bfb5bab4bfbf0034bfb0bba4bfa",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 640,
+   "height": 360,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 333,
+   "height": 517,
+   "hash": "4e2800ee2b6fff512307aa150b27ee312925050e6dd23f5e6fd8aa0b63dafe0a",
+   "quality": 40
+  },
+  {
+   "pattern": "checker",
+   "width": 333,
+   "height": 517,
+   "hash": "555d4114555f41147fff515455545154555f5154555f4114555f51545fff5554",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 333,
+   "height": 517,
+   "hash": "46806980c080dfefd7857c65d4c07fe37fe3915dd4c0d796d785c07dd4c0c05d",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 333,
+   "height": 517,
+   "hash": "02f200b2ff4f2bd7f50c3d4c42b350b6af572bd7d42c08890bf34af2f50c0377",
+   "quality": 100
+  },
+  {
+   "pattern": "bars",
+   "width": 333,
+   "height": 517,
+   "hash": "143f00c4353f1e2f353e1d2e353f353f4ac01c3f192a1eff353f2120353fcac0",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 333,
+   "height": 517,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 1280,
+   "height": 720,
+   "hash": "f5f68a0d77528c9d77554c9e546ddd5485652dcc985122cddb82112cddfa2312",
+   "quality": 11
+  },
+  {
+   "pattern": "checker",
+   "width": 1280,
+   "height": 720,
+   "hash": "aaaa5555aaaaaaaaaaaa5555aaaa5555aaaa555555555555aaaa5555aaaa5555",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 1280,
+   "height": 720,
+   "hash": "ad7f12230733022baf7f5280af2b12235884a62baea05173af7b12330f7ba77b",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 1280,
+   "height": 720,
+   "hash": "9d8d6a566ad3cc7390763f891d896672e2761d899d893a5962720cc99d8d3cd1",
+   "quality": 100
+  },
+  {
+   "pattern": "bars",
+   "width": 1280,
+   "height": 720,
+   "hash": "aa8affafbfafaaaa555f00000a0d00080008ffff0000ffff0000fff755e0fff7",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 1280,
+   "height": 720,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  },
+  {
+   "pattern": "gradient",
+   "width": 1080,
+   "height": 2424,
+   "hash": "7c0156aa5c10d6abfc1356ad140066ae1c5af6943c2bd6d43c29d6ab6d7fc6aa",
+   "quality": 44
+  },
+  {
+   "pattern": "checker",
+   "width": 1080,
+   "height": 2424,
+   "hash": "eff7eff7cff7cfe78fe78f870e078fc70000eff70f070c070c06080608060806",
+   "quality": 100
+  },
+  {
+   "pattern": "noise",
+   "width": 1080,
+   "height": 2424,
+   "hash": "aefeeff6aa2b8109aafb8000aaf6bab4aa4baa31800b8009aaf6a330aaf6eef6",
+   "quality": 100
+  },
+  {
+   "pattern": "rings",
+   "width": 1080,
+   "height": 2424,
+   "hash": "2377e237dc889c8823777263dc88a23723775dc8dc88a23723375dc85dc82377",
+   "quality": 100
+  },
+  {
+   "pattern": "bars",
+   "width": 1080,
+   "height": 2424,
+   "hash": "ffff2001fff9aa00220daa81aac9a390ffffa821fff1b8610001aa8afffda800",
+   "quality": 100
+  },
+  {
+   "pattern": "flat",
+   "width": 1080,
+   "height": 2424,
+   "hash": "000000002c4b11342c4b2c4b0000554b00002c4b113411342c4b585e2c4b017e",
+   "quality": 0
+  }
+ ]
+}

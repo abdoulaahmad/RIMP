@@ -130,7 +130,7 @@ Each record:
 | 4 | Timestamp in milliseconds |
 | 1 | Quality, 0 to 100 |
 
-Records are ordered by timestamp. Reference samples are taken on a fixed grid from the start of the video, every 500 ms at the default rate, plus any scene-change samples. At two samples per second a five-minute video is about 22 KB before static frames are dropped.
+Records are in strictly increasing order of time, and low-quality records are left out. How a descriptor is computed from a frame is in the specification, section 10. Reference samples are taken on a fixed grid from the start of the video, every 500 ms at the default rate, plus any scene-change samples. At two samples per second a five-minute video is about 22 KB before static frames are dropped.
 
 ## 4. Registry database (Neon Postgres)
 
