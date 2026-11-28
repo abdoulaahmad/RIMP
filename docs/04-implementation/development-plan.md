@@ -26,7 +26,7 @@ Durations are estimates for one developer and are the least certain part of this
 | ID | Status |
 | --- | --- |
 | M0 | Done 2026-11-28. See the [spike report](../03-design/spike-report-2026-11-28.md). |
-| M1 | Built 2026-11-28; awaiting the project owner's review. 122 unit tests and 9 browser tests pass in Chrome. The trailer has four hotspots, one per action type. Not yet tried in Firefox or Safari, or with a screen reader. |
+| M1 | Built 2026-11-28. 122 unit tests and 9 browser tests pass in Chrome. The trailer has four hotspots, one per action type. Not yet tried in Firefox or Safari, or with a screen reader. |
 | M2 to M7 | Not started. |
 
 ## 2. Order and dependencies

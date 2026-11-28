@@ -4,7 +4,7 @@ Purpose: define the manifest, the signed envelope, the fingerprint format and th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved 1.0; section 1 extended in M1 (version 1.1), additions awaiting the project owner's review | 1.1 | 2026-11-28 |
+| Approved | 1.1 | 2026-11-28 |
 
 All formats here are proposals. Field names and sizes are fixed at design review, then recorded as fixtures in `packages/spec`.
 
@@ -50,7 +50,7 @@ JSON. Times are integer milliseconds; intervals are half-open; coordinates are f
 
 ### Rules settled in M1
 
-These were fixed while writing the validator and are recorded as fixtures in `packages/spec/fixtures`. They are proposals until reviewed (decision D16).
+These were fixed while writing the validator and are recorded as fixtures in `packages/spec/fixtures`. They were approved with decision D16.
 
 | Field | Rule |
 | --- | --- |

@@ -122,7 +122,15 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D16. A faulty interaction rejects the whole manifest
 
-- **Date:** 2026-11-28 (M1). **Status:** proposed; awaiting the project owner's review.
+- **Date:** 2026-11-28 (M1). **Status:** accepted; approved by the project owner on 2026-11-28, with the field limits in the data model.
 - **Decision:** the validator skips an interaction only for an unknown trigger or action type, as FR-3 requires. Any other fault rejects the whole manifest. Field limits are listed in the data model.
 - **Alternative:** skip each faulty interaction and keep the rest. More forgiving, but a video would then show some of its buttons and silently lack others.
 - **Consequence:** stricter for publishers; the studio (M6) must validate before signing.
+
+## D17. Sprint 1 planning decisions
+
+- **Date:** 2026-11-28. **Status:** accepted; approved by the project owner.
+- **Envelope without a fingerprint:** a payload may omit the fingerprint summary on the sidecar path. Recovery requires it.
+- **Revision memory:** kept in IndexedDB, in the store the cache will later share.
+- **Unsigned manifests:** refused unless the host sets an explicit development option, which is off by default.
+- **Protocol specification:** a standalone document, `spec/rimp-0.2.md`, grows with each sprint and replaces the whitepaper at version 0.2.
