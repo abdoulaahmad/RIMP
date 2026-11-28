@@ -95,6 +95,8 @@ Frames are read by drawing a video element to a canvas. This needs the media to 
 - **Player:** a second, hidden, muted video element on the same source seeks to a spread of timestamps and captures one frame at each. The visible element is not disturbed. The number of samples starts at 12 and is tuned from spike data.
 - **Studio:** the same sampler steps through the whole video on the 500 ms grid. This is slow, perhaps a minute or two for a five-minute video, which is acceptable for authoring.
 - **Scaling:** the frame is drawn to a fixed intermediate size and reduced to the PDQ input by our own filter, not the browser's, so that browsers agree.
+- **Black bars:** bars are located to within 0.25% of the frame's width and height, and the content is cut out at source resolution before it is reduced. In the feasibility spike, an error of about 1% cut matching on padded copies from 94% to 61%.
+- **Frames at rest:** the player prefers sample points where the picture is not changing, by comparing each candidate frame with one a few frames later and skipping those that differ. In the spike, frames captured during scrolling matched poorly.
 
 Each seek costs time, so the 2-second recovery target (NFR-3) is at risk with this method; see risk R12. A faster decoder path (WebCodecs) is the fallback if measurements require it.
 
