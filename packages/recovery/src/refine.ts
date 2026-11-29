@@ -132,7 +132,7 @@ export async function refineOffset(
   coarse: { offsetMs: number; uncertaintyMs: number },
   options: RefineOptions,
 ): Promise<Refined | null> {
-  const changeBits = options.changeBits ?? 64;
+  const changeBits = options.changeBits ?? 48;
   const matchBits = options.matchBits ?? 31;
   const resolutionMs = options.resolutionMs ?? 40;
   const slackMs = options.slackMs ?? 100;

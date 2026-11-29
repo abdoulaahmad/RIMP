@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 // The browser on one origin, the registry on another: the real cross-origin path.
-const REGISTRY = "http://localhost:8787";
+const REGISTRY = "http://localhost:8797";
 const TOKEN = "rimp_local_development_token_only_0000";
 const TRAILER = "urn:uuid:27301263-55e9-4646-abae-ee3b9e444cee";
 const file = (name: string) => readFileSync(new URL(`../public/${name}`, import.meta.url));

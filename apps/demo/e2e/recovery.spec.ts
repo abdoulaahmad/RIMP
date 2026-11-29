@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 
 // A browser given only a stripped copy: no manifest, no file name, no metadata.
-const REGISTRY = "http://localhost:8787";
+const REGISTRY = "http://localhost:8797";
 const TOKEN = "rimp_local_development_token_only_0000";
 const TRAILER = "urn:uuid:27301263-55e9-4646-abae-ee3b9e444cee";
 const file = (name: string) => readFileSync(new URL(name, import.meta.url));
@@ -170,7 +170,7 @@ test("the demo's recovery page asks first, then recovers the two copies and leav
   await expect(page.locator("#original-status")).toHaveAttribute("data-state", "active");
   // Nothing is looked up until the visitor allows it.
   await expect(page.locator("#consent")).toBeVisible();
-  await expect(page.locator("#consent-registry")).toHaveText("localhost:8787");
+  await expect(page.locator("#consent-registry")).toHaveText("localhost:8797");
   await expect(page.locator("#clip-a-status")).not.toHaveAttribute("data-state", /.+/);
   await page.locator("#consent-yes").click();
   await expect(page.locator("#clip-a-status")).toHaveAttribute("data-state", "active", { timeout: 30_000 });

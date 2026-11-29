@@ -12,7 +12,7 @@ const RANGES = {
   restBits: [4, 6, 8, 12, 16],
   changeBits: [40, 48, 56, 64, 80, 96],
   slackMs: [25, 50, 75, 100, 125, 150],
-  floorMs: [200, 300, 400, 500],
+  floorMs: [150, 200, 250, 300, 400, 500],
 };
 
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(RANGES);

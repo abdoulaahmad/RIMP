@@ -23,15 +23,17 @@ export default defineConfig({
       command: "npm run dev -- --port 5173 --strictPort",
       url: "http://localhost:5173",
       reuseExistingServer: !process.env.CI,
+      // The tests have a registry of their own, on a port a developer's own local registry does not use.
+      env: { VITE_REGISTRY: "http://localhost:8797" },
     },
     {
       // A local registry on another origin, with an empty in-memory database and the demo publisher.
       command: "npm run dev -w @rimp/registry",
       cwd: "../..",
-      url: "http://localhost:8787/v1/publishers/example.org/keys",
+      url: "http://localhost:8797/v1/publishers/example.org/keys",
       reuseExistingServer: !process.env.CI,
       env: {
-        PORT: "8787",
+        PORT: "8797",
         REGISTRY_DATA: "memory",
         REGISTRY_SEED_DEMO: "1",
         REGISTRY_DEV_TOKEN: "rimp_local_development_token_only_0000",

@@ -4,7 +4,7 @@ Specification, version 0.2, working draft.
 
 | Status | Date |
 | --- | --- |
-| Draft. Sections 3 to 12 are implemented and tested. Thresholds in sections 10 and 12 are uncalibrated. | 2026-11-28 |
+| Draft. Sections 3 to 12 are implemented and tested. Thresholds in sections 10 and 12 were checked against a small tuning corpus (section 12.8) and are not yet confirmed on held-out recordings. | 2026-11-29 |
 
 This document is written for anyone implementing a RIMP player, publishing tool or registry. It does not depend on the reference implementation in this repository. Where the two disagree, that is a defect in one of them and should be reported.
 
@@ -262,7 +262,7 @@ The box SHOULD be exact to the pixel. Measured on a synthetic screen, a box wron
 
 ### 10.4 Comparing
 
-The distance between two descriptors is the number of differing bits. Two frames **match** at a distance of 31 or less. The thresholds 50 and 31 are PDQ's customary values and have not yet been calibrated for this use.
+The distance between two descriptors is the number of differing bits. Two frames **match** at a distance of 31 or less. The thresholds 50 and 31 are PDQ's customary values. They were kept after tuning because the corpus did not distinguish between them and their neighbours (section 12.8).
 
 ### 10.5 Fingerprint block
 
@@ -377,7 +377,7 @@ Step 6 is what makes a registry untrusted in fact. A registry, or anyone who has
 
 Reference time equals received time plus an offset. For an assumed offset, each sample is compared with the reference record nearest in time to its expected position, if one lies within 250 ms. A sample matches at 31 bits or fewer. The cost of an offset is the mean distance in bits over all samples, with a sample that has no match counted as 64.
 
-The estimate is taken from the offset of lowest cost. Neighbouring offsets whose cost is within 3 bits of the lowest cannot be told apart from it; the estimate is the middle of that run. The estimate's **uncertainty** is half the run's width, but never less than 500 ms (one step of the reference grid), plus the spacing at which offsets were tried. The floor comes from measurement: on real recordings the estimate was as much as 525 ms from the truth.
+The estimate is taken from the offset of lowest cost. Neighbouring offsets whose cost is within 3 bits of the lowest cannot be told apart from it; the estimate is the middle of that run. The estimate's **uncertainty** is half the run's width, but never less than 300 ms, plus the spacing at which offsets were tried: 350 ms in all. The floor comes from measurement (section 12.8): where the floor governed, the estimate was as much as 225 ms from the truth. An earlier floor of 500 ms rested on a figure of 525 ms that came from mistaking where trimmed copies start.
 
 A match is refused when:
 
@@ -385,7 +385,7 @@ A match is refused when:
 - the run of indistinguishable offsets is wider than 1 second, as for a video that shows one unchanging screen;
 - some other place on the timeline explains the samples about as well (within 6 bits of the lowest cost), as for a video that repeats.
 
-These numbers are starting values. They have not been calibrated against a corpus and are expected to change.
+These numbers, other than the floor, are the values first chosen by reasoning. Tuning left them alone: see section 12.8 for what the corpus could and could not show.
 
 ### 12.4 A second look
 
@@ -401,14 +401,14 @@ Measured on 48 copies of eight phone recordings, reading each copy's frames as a
 
 The offset from section 12.3 is known only to about half a second, because the reference is sampled every 500 ms. After a match is accepted, a player MAY narrow it:
 
-1. Find **changes** in the reference: two neighbouring records, at most 600 ms apart, that differ by 64 bits or more, where the record after the second matches the second. The picture changed at some moment after the first record's time and no later than the second's.
+1. Find **changes** in the reference: two neighbouring records, at most 600 ms apart, that differ by 48 bits or more, where the record after the second matches the second. The picture changed at some moment after the first record's time and no later than the second's.
 2. For each change, find the moment in the received video at which frames begin to match the second record, by halving the stretch of time in which it must lie until that stretch is 40 ms or less. The stretch must begin with a frame that does not match the second record and end with one that does; otherwise the change is not used.
 3. Each located change bounds the offset: it is more than the first record's time minus the end of the located stretch, and at most the second record's time minus its start. Each bound is widened by 100 ms at both ends, for frame timing in the two videos.
 4. The offset lies in every bound at once, and within the accepted estimate's uncertainty. If at least two changes were located and these have a common range, the offset becomes the middle of that range and the uncertainty half its width. If they have none, or fewer than two changes were located, the accepted estimate stands unchanged.
 
 Narrowing never turns a refusal into an acceptance and never widens the uncertainty. A player SHOULD present interactions as soon as the match is accepted and narrow afterwards.
 
-Measured on the same 48 copies: 42 were narrowed, to between ±175 and ±338 ms, and the true offset lay within the stated uncertainty in all 42, the closest by 50 ms. Six, all of one recording that scrolls without settling, had too few usable changes and kept ±550 ms. With a bound of 50 ms instead of 100, two copies converted to 15 frames per second sat exactly on the edge. The values 64, 40 and 100 are starting values.
+Measured on the tuning corpus (section 12.8): 94 of 96 copies were narrowed, to ±238 ms at the middle and ±331 ms at worst; 66 came within ±250 ms. The true offset lay within the stated uncertainty in all 94, the closest by 37 ms. With a bound of 50 ms instead of 100, copies converted to 15 frames per second sat exactly on the edge, and at 25 ms two fell outside.
 
 **Timelines differ between browsers.** For a trimmed copy whose first frame comes some time after the trim point, Chrome and WebKit keep that delay and Firefox shows the first frame at time zero; on one recording the two timelines differ by 278 ms. An offset is therefore a property of the video as one player presents it. It MUST NOT be carried from one player to another.
 
@@ -422,7 +422,24 @@ Measured on the same 48 copies: 42 were narrowed, to between ±175 and ±338 ms,
 
 How a player obtains frames is not part of this specification, only which frames they are (section 10.3). The reference implementation seeks hidden video elements, three at once. A frame MUST NOT be read before the seek to it has completed and its data is available; reading early yields the previous frame.
 
-### 12.8 Not yet specified
+### 12.8 Where the numbers come from
+
+The values in sections 10 and 12 were tried, one at a time, over a range on a **tuning corpus**: eight phone screen recordings and 96 copies of them (three sizes, two bit rates, two frame rates, three trims, letterboxed, and one round trip through WhatsApp each). Each copy was run against its own reference and against the other seven, 672 negative trials, 96 of them between recordings of the same application.
+
+| Value | Section | Tried | Kept or changed | What the corpus showed |
+| --- | --- | --- | --- | --- |
+| Match limit, 31 bits | 10.4 | 22 to 44 | Kept | All 96 accepted and no wrong accept at every value. The wrong video never matched more than 2 frames of 12, even at 44 bits |
+| Quality floor, 50 | 10.3 | 30 to 70 | Kept | No difference at all |
+| Matching frames needed, 6 | 12.3 | 4 to 8 | Kept | 7 loses one copy, 8 loses nine; 4 and 5 gain nothing |
+| Share needed, 60% | 12.3 | 40% to 80% | Kept | No difference in acceptance |
+| At rest, 8 bits | 12.4 | 4 to 16 | Kept | 4 and 6 lose copies; 12 and 16 read fewer frames at worst (70 against 90) and change nothing else |
+| Uncertainty floor | 12.3 | 100 to 500 ms | **500 to 300** | Every accepted offset stays within its uncertainty down to 150; 300 leaves 125 ms in hand |
+| Change of scene | 12.5 | 40 to 96 bits | **64 to 48** | At 48, 94 copies are narrowed instead of 84 and 66 come within ±250 ms instead of 52, with none outside its uncertainty |
+| Allowance when narrowing, 100 ms | 12.5 | 25 to 150 ms | Kept | 50 leaves nothing in hand; 25 puts two copies outside |
+
+**What this does not show.** The corpus is eight recordings, all from one phone, where the test plan asks for thirty. It was also used to choose the values first reasoned out, so it is not an independent check of them. Its negatives are easy: recordings of the same application were never close to being confused, so the limits that guard against a wrong accept were not tested near their edge, and "no wrong accept in 672 trials" says less than the count suggests because the 96 copies come from eight recordings. Desktop recordings with long still screens are absent. No held-out recording has been run. These values are therefore the present best, not calibrated constants.
+
+### 12.9 Not yet specified
 
 Caching recovered manifests on the device is planned and not yet part of this specification. So is alignment finer than section 12.5 gives, which would need the fingerprint to record where each change falls.
 
@@ -461,4 +478,5 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 0.2 draft, 2026-11-28 | Section 12 added: recovery. |
 | 0.2 draft, 2026-11-28 | Section 12.4 added: a second look at frames at rest. Section 10.3 states which frame a sampling instant means. |
 | 0.2 draft, 2026-11-29 | Section 12.4: where to look for frames at rest. Section 12.5 added: narrowing the offset at changes of scene. Later parts of section 12 renumbered. |
+| 0.2 draft, 2026-11-29 | Section 12.8 added: where the thresholds come from. Uncertainty floor lowered from 500 to 300 ms; change of scene from 64 to 48 bits. |
 | 0.2 draft, 2026-11-28 | Section 11 added: registry interface. In section 8.4, a valid newer revision now takes precedence over a report that the held one is revoked. |

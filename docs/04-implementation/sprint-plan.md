@@ -789,3 +789,51 @@ Awaiting the project owner's review. Built alongside sprint 8, which is still ru
 - **Instructions to the assistant** are sent with the server: only links seen in the video or given by the person, never sign or register unasked, never ask for a key or token in the conversation. These are requests to a model, not controls.
 - **Tests:** 16, of which 13 need FFmpeg and are skipped, with a warning, where it is missing.
 - **Not done:** publishing the server anywhere; a trial with a real assistant and a real screen recording; more than one video at a time; saving an unfinished draft.
+
+### Sprint 8 (2026-11-29): Benchmark, part 1
+
+Awaiting the project owner's review. **The goal was met only in part.** The machinery is in place and the thresholds were tried against a corpus for the first time, but the corpus is the eight phone recordings already in hand. No new recordings arrived; the project owner has since said to expect three, not twenty-two. The held-out part is empty and nothing has been confirmed on unseen recordings.
+
+| Item | Result |
+| --- | --- |
+| S8-1 Corpus list | Done: `benchmark/corpus.json`, eight recordings with device, motion and group. Names and labels only |
+| S8-2 The split | Done as a rule and a seal; **there is nothing in the held-out part.** The rule is committed, the eight are all in tuning, and the tools refuse the held-out part unless told to and log each time they are |
+| S8-3 Variants | Done: `tools/benchmark/variants.mjs`, eleven copies of each recording. True offsets of trimmed copies come from frame times |
+| S8-4 One benchmark tool | Done: `tools/benchmark/run.mjs` and `sweep.mjs`. The two earlier measuring tools are removed. A full run takes about 16 seconds once every copy has been decoded |
+| S8-5 Negatives | Done: 672 trials, 96 of them between recordings of the same application. **They are easy:** no wrong video matched more than 2 frames of 12 |
+| S8-6 Thresholds | Done: eight values tried over a range, one at a time; table in specification section 12.8. Two changed |
+| S8-7 Timing margin | Done: the floor moves from 500 to 300 ms, so hotspots start with ±350 ms instead of ±550 |
+| S8-8 Browsers | Done in part. With the new values the trailer and two real recordings were run in Chrome, Firefox and WebKit: all recovered, each offset within its stated uncertainty, the real recordings narrowed to between ±144 and ±219 ms. The tool's figures and the browsers' were not compared copy by copy |
+| S8-9 Fingerprint in one browser, recovery in another | **Not done** |
+| S8-10 Speed | **Not done as specified:** no median per engine on a declared device. Figures from the runs above are below |
+| S8-11 Specification | Done: section 12.8 says where each number comes from and what the corpus cannot show. "Uncalibrated" is replaced by "checked on a small tuning corpus, not confirmed on held-out recordings" |
+| S8-12 Preview database | Done: the expiry was removed from the Neon `dev` branch, which Preview already uses |
+
+**On the tuning part (96 copies of eight recordings), with the values now in force:**
+
+| Measure | Result | Target |
+| --- | --- | --- |
+| Copies accepted | 96 of 96 | 95% or more (NFR-1) |
+| Wrong accepts | 0 in 672 trials | Zero (NFR-2) |
+| Offset within its stated uncertainty | 96 of 96 | |
+| Narrowed | 94 of 96, to ±238 ms at the middle, ±331 ms at worst | |
+| Narrowed to ±250 ms or better | 66 of 96 | 250 ms or less (NFR-4) |
+| Frames read to decide | 12 at the middle, 90 at worst | |
+
+These are results on the recordings the values were chosen on. They are not the benchmark's result.
+
+**What changed, and why only that.** The floor on the stated uncertainty came down because the measured errors allow it: 225 ms at worst where the floor governed. The limit for a change of scene came down because more copies could then be narrowed, and the demo trailer among them, with none outside its range. Every other value was left where it was: the corpus could not tell it from its neighbours, and a value that makes no measurable difference is not worth moving on eight recordings.
+
+**Time until hotspots appear,** from the runs of the two real recordings; not medians, and Chrome's were taken running alone while the others ran side by side:
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Little motion, WhatsApp copy | 0.9 s | 2.1 s | 1.6 s |
+| Little motion, trimmed full-size copy | 1.9 s | 2.5 s | 4.8 s |
+| Scrolling, WhatsApp copy | 1.8 s | 1.4 s | 1.7 s |
+| Scrolling, trimmed full-size copy | 7.3 s, with the other engines running | 7.8 s | 12.1 s |
+
+- **Tests:** 419 unit tests and 117 demo browser tests across three engines, all passing in a full run after the last change. Two earlier runs each lost tests to causes outside the code: Firefox failing to open a page for fourteen minutes, and a page reloading in the middle of a test. Neither was investigated further once a clean run was had.
+- **A fault in the tests, found and fixed:** the demo's browser tests used the same local address as a developer's own registry, so they wrote test registrations into the project owner's running registry and were subject to its rate limits. They now use a port of their own.
+- **Still open from the backlog's points:** which split rule applies to the three recordings expected. The engineer recommends holding all three out of tuning; the committed rule would put first-of-a-kind recordings in tuning. Not yet decided by the project owner.
+- **Carried to sprint 9:** the three recordings; the held-out run; S8-9 and S8-10; a copy-by-copy comparison of tool and browser; the benchmark report.

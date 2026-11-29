@@ -44,7 +44,7 @@ describe("estimateOffset (FR-21)", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(Math.abs(r.offsetMs - trim)).toBeLessThanOrEqual(r.uncertaintyMs);
-    expect(r.uncertaintyMs).toBe(550);
+    expect(r.uncertaintyMs).toBe(350);
   });
 
   it("finds a negative offset when the copy has extra material in front", () => {

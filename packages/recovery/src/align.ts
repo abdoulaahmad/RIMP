@@ -36,7 +36,12 @@ export interface AlignOptions {
   floorMs: number;
 }
 
-/** Starting values, not calibrated (decision D20). */
+/**
+ * Chosen on the tuning part of the benchmark corpus, 96 copies of eight phone
+ * recordings (sprint 8). Only the uncertainty floor moved, from 500 to 300 ms.
+ * The rest are the starting values of decision D20: the corpus did not
+ * distinguish between them, so they were left alone.
+ */
 export const DEFAULT_ALIGN: AlignOptions = {
   matchBits: 31,
   reachMs: 250,
@@ -47,7 +52,7 @@ export const DEFAULT_ALIGN: AlignOptions = {
   minShare: 0.6,
   maxSpreadMs: 1000,
   minOverlap: 6,
-  floorMs: 500,
+  floorMs: 300,
 };
 
 export type AlignFailure = "too_few_samples" | "no_match" | "too_few_matches" | "offset_uncertain" | "offset_ambiguous";
@@ -205,10 +210,11 @@ export function estimateOffset(
   return {
     ok: true,
     offsetMs: middle.offset,
-    // Half the indistinguishable run, but never less than one step of the
-    // reference grid, plus the spacing at which offsets were tried. On real
-    // recordings the estimate was up to 525 ms from the truth, so a floor of
-    // half a grid step proved too optimistic.
+    // Half the indistinguishable run, but never less than the floor, plus the
+    // spacing at which offsets were tried. On the tuning part the estimate was
+    // up to 225 ms from the truth where the floor governed, so the floor of
+    // 300 leaves 125 ms in hand. (An earlier figure of 525 ms came from
+    // mistaking where trimmed copies start.)
     uncertaintyMs: Math.max(spreadMs / 2, o.floorMs) + o.stepMs,
     support: best.support,
     overlap: best.overlap,

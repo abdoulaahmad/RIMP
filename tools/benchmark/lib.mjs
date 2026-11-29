@@ -28,7 +28,7 @@ export const DEFAULTS = {
   minShare: DEFAULT_ALIGN.minShare,
   floorMs: DEFAULT_ALIGN.floorMs,
   restBits: 8,
-  changeBits: 64,
+  changeBits: 48,
   slackMs: 100,
 };
 
@@ -278,6 +278,14 @@ export async function loadPart(recordings, log = () => {}) {
       copies.push({ ...copy, ...(await framesOf(copy.file)) });
     }
   }
+  // Where each trimmed copy truly starts, for the browser tests of real recordings.
+  const startsFile = path("out/trim-starts.json");
+  const starts = existsSync(startsFile) ? JSON.parse(readFileSync(startsFile, "utf8")) : {};
+  for (const copy of copies) {
+    const trimMs = VARIANTS[copy.kind]?.trimMs;
+    if (trimMs) starts[`${copy.recording}@${trimMs}`] = copy.trueOffset;
+  }
+  writeFileSync(startsFile, JSON.stringify(starts));
   return { recordings, references, copies };
 }
 

@@ -6,13 +6,13 @@ import { expect, test } from "@playwright/test";
 // Recovery of real phone recordings in a real browser (S5-6). The recordings
 // and the demo signing key are not in Git, so this runs only where they exist.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const REGISTRY = "http://localhost:8787";
+const REGISTRY = "http://localhost:8797";
 const TOKEN = "rimp_local_development_token_only_0000";
 const here = (p: string) => `${root}${p}`;
 const available = existsSync(here("keys/demo-private.jwk")) && existsSync(here("spike/clips/originals")) && existsSync(here("spike/out/platform-results.json"));
 const publicKey = (JSON.parse(readFileSync(here("apps/demo/src/trust-policy.json"), "utf8")) as { publishers: Record<string, { keys: { publicKey: string }[] }> }).publishers["example.org"]!.keys[0]!.publicKey;
 
-// Time of the first original frame at or after each trim point, written by tools/measure-refine.mjs.
+// Time of the first original frame at or after each trim point, written by the benchmark (tools/benchmark).
 const firstFrame: Record<string, number> = existsSync(here("spike/out/trim-starts.json")) ? (JSON.parse(readFileSync(here("spike/out/trim-starts.json"), "utf8")) as Record<string, number>) : {};
 
 interface Status {
