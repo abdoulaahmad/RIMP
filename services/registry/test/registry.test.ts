@@ -242,6 +242,21 @@ describe("POST /v1/resolve (FR-28, TC-15)", () => {
   });
 });
 
+describe("database round trips (S4-12)", () => {
+  it("a resolve request costs two statements once its rate window exists", async () => {
+    await w.register();
+    const body = post(query(recordsFor(1).slice(0, 12).map((r) => ({ t: r.timeMs, hash: r.hash }))));
+    await w.call("/v1/resolve", body); // opens the rate window
+    let statements = 0;
+    const original = w.db.query;
+    w.db.query = ((sql: string, params?: unknown[]) => (statements++, original(sql, params))) as typeof original;
+    const r = await w.call("/v1/resolve", body);
+    w.db.query = original;
+    expect(((await r.json()) as { candidates: unknown[] }).candidates).toHaveLength(1);
+    expect(statements).toBe(2); // the rate counter, and the search
+  });
+});
+
 describe("GET endpoints (FR-29, FR-30, TC-16)", () => {
   it("serve the envelope and fingerprint exactly as registered", async () => {
     const body = await w.submission();

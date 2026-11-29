@@ -2,7 +2,7 @@
 
 RIMP is a proposed open interaction layer for existing video and image formats. It attaches clickable regions and time intervals to media, and aims to recover those interactions, signed by their publisher, after a platform strips the file's metadata.
 
-**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestones M1 to M3 are built: a player that shows a manifest's hotspots over a paused video, only when the manifest is signed by a publisher key the page trusts; and fingerprinting of video frames in the browser. A registry that stores and finds them is deployed at https://rimp-registry.vercel.app (holding nothing yet), and the demo page is at https://rimp-demo.vercel.app. Recovery of a stripped video's manifest, which ties these together in the player, is not built yet.
+**Status:** implementation started. Planning, Requirements and Design were approved on 2026-11-28, and the feasibility spike has reported. Milestones M1 to M4 and the first part of M5 are built: a player that shows a manifest's hotspots over a paused video, only when the manifest is signed by a publisher key the page trusts; and fingerprinting of video frames in the browser. A registry that stores and finds them is deployed at https://rimp-registry.vercel.app (holding nothing yet), and the demo page is at https://rimp-demo.vercel.app. Recovery of a stripped video's manifest works end to end and can be tried at https://rimp-demo.vercel.app/recover.html. On real phone recordings it currently refuses about half of copies rather than risk a wrong match; improving that is the next piece of work.
 
 ## Running it
 

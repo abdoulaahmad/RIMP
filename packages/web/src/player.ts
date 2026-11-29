@@ -29,7 +29,8 @@ import {
   type RevisionStore,
   type TrustPolicy,
 } from "@rimp/trust";
-import { createRegistryClient, registryUpdateSource } from "@rimp/recovery";
+import { openFrameGrabber, sampleVideo, type ContentBox } from "@rimp/fingerprint";
+import { createRegistryClient, recover, registryUpdateSource, type AlignOptions } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
 import { ensureStyles } from "./styles.ts";
@@ -62,6 +63,13 @@ export interface RimpOptions {
   /** Replaces the default lookup. For tests, or a host with its own source. */
   updates?: UpdateSource;
   /**
+   * Recovery (FR-20): when no manifest is supplied, look at the video itself,
+   * ask the registries in the trust policy what it is, and use the manifest
+   * only if it is proved to belong to this video. Off unless the host sets
+   * this. Only frame descriptors leave the page, never frames or video.
+   */
+  recover?: boolean | RecoverSettings;
+  /**
    * DEVELOPMENT ONLY. Accept an unsigned manifest from `manifestUrl` or
    * `manifest`. Off by default; never set it on a page that shows other
    * people's manifests.
@@ -75,8 +83,30 @@ export interface RimpOptions {
   fetch?: typeof fetch;
 }
 
+export interface RecoverSettings {
+  /** Asked once per registry before anything is sent to it (FR-26). Return false to decline. */
+  consent?: (registry: string) => Promise<boolean>;
+  /** Number of frames to look at. Default 12. */
+  samples?: number;
+  align?: Partial<AlignOptions>;
+}
+
+/** How a recovered manifest lines up with the video that was received. */
+export interface RecoveredPlacement {
+  registry: string;
+  /** Reference time = received time + offsetMs. */
+  offsetMs: number;
+  /** Each hotspot's interval is shortened by this much at both ends. */
+  uncertaintyMs: number;
+  /** Samples that matched the signed fingerprint, of those taken. */
+  support: number;
+  samples: number;
+  /** Time spent sampling frames, and in total, in milliseconds. */
+  timing: { sampleMs: number; totalMs: number };
+}
+
 export type RimpStatus =
-  | { state: "active"; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean }
+  | { state: "active"; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean; recovered?: RecoveredPlacement }
   | { state: "inactive"; reason: string };
 
 export interface RimpPlayer {
@@ -86,8 +116,15 @@ export interface RimpPlayer {
   destroy(): void;
 }
 
+/** Where the picture sits inside the received frame, when it has black bars. */
+interface Picture {
+  box: ContentBox;
+  frameWidth: number;
+  frameHeight: number;
+}
+
 type Loaded =
-  | { ok: true; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean; allowedDomains: string[] }
+  | { ok: true; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean; allowedDomains: string[]; recovered?: RecoveredPlacement; picture?: Picture }
   | { ok: false; reason: string };
 
 const UPDATE_TIMEOUT_MS = 3000;
@@ -184,7 +221,67 @@ async function loadSigned(options: RimpOptions): Promise<Loaded> {
   return { ok: true, manifest, skipped, signed: true, allowedDomains: policy.allowedDomains };
 }
 
-function load(options: RimpOptions): Promise<Loaded> {
+const REASONS: Record<string, string> = {
+  no_registry: "the trust policy lists no registry",
+  consent_declined: "looking this video up was declined",
+  too_few_samples: "too few usable frames could be read from the video",
+  not_found: "no registry recognised this video",
+  not_verified: "a registry offered a manifest, and it could not be proved to belong to this video",
+  ambiguous: "more than one registered video fits this one",
+};
+
+async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Promise<Loaded> {
+  if (options.trustPolicy === undefined) return { ok: false, reason: "no trust policy was supplied" };
+  const parsed = parseTrustPolicy(options.trustPolicy);
+  if (!parsed.ok) return { ok: false, reason: parsed.message };
+  const policy = parsed.policy;
+  const settings: RecoverSettings = typeof options.recover === "object" ? options.recover : {};
+  const src = video.currentSrc || video.src;
+  if (!src) return { ok: false, reason: "the video has no source to look at" };
+
+  const started = performance.now();
+  // A second, hidden element reads the frames; the one the viewer watches is not touched.
+  const grabber = await openFrameGrabber(src, video.ownerDocument);
+  let sampled;
+  try {
+    sampled = await sampleVideo(grabber, settings.samples ?? 12);
+  } finally {
+    grabber.close();
+  }
+  const sampleMs = performance.now() - started;
+
+  const result = await recover(sampled.descriptors, policy, {
+    ...(options.fetch ? { fetch: options.fetch } : {}),
+    ...(settings.consent ? { consent: settings.consent } : {}),
+    ...(settings.align ? { align: settings.align } : {}),
+  });
+  if (!result.ok) return { ok: false, reason: REASONS[result.reason] ?? result.reason };
+
+  const store = options.revisions ?? indexedDbRevisionStore();
+  if (!(await acceptRevision(store, revisionKey(result.manifest.publisher, result.manifest.mediaId), result.manifest.revision))) {
+    return { ok: false, reason: "a newer revision of this manifest has already been accepted" };
+  }
+  return {
+    ok: true,
+    manifest: result.manifest,
+    skipped: result.skipped,
+    signed: true,
+    allowedDomains: policy.allowedDomains,
+    recovered: {
+      registry: result.registry,
+      offsetMs: result.offsetMs,
+      uncertaintyMs: result.uncertaintyMs,
+      support: result.support,
+      samples: sampled.descriptors.length,
+      timing: { sampleMs, totalMs: performance.now() - started },
+    },
+    picture: { box: sampled.box, frameWidth: grabber.width, frameHeight: grabber.height },
+  };
+}
+
+function load(options: RimpOptions, video: HTMLVideoElement): Promise<Loaded> {
+  const supplied = options.envelope !== undefined || options.envelopeUrl !== undefined || options.manifest !== undefined || options.manifestUrl !== undefined;
+  if (!supplied && options.recover) return loadRecovered(options, video);
   const unsigned = options.manifest !== undefined || options.manifestUrl !== undefined;
   if (unsigned && options.envelope === undefined && options.envelopeUrl === undefined) {
     if (options.allowUnsigned !== true) return Promise.resolve({ ok: false, reason: "unsigned manifests are not accepted" });
@@ -205,8 +302,23 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     for (const fn of cleanup.splice(0)) fn();
   };
 
-  const start = (manifest: Manifest, allowedDomains: string[]): void => {
-    const policy = createActionPolicy({ allowedDomains });
+  const start = (loaded: Extract<Loaded, { ok: true }>): void => {
+    const { manifest, picture } = loaded;
+    const policy = createActionPolicy({ allowedDomains: loaded.allowedDomains });
+    const offsetMs = loaded.recovered?.offsetMs ?? 0;
+    const uncertaintyMs = loaded.recovered?.uncertaintyMs ?? 0;
+    // A recovered offset is only known to within its uncertainty. Each hotspot's
+    // interval is shortened by that much at both ends, so a hotspot is never
+    // shown over a moment it does not belong to. One that shrinks to nothing is dropped.
+    const scheduled: Manifest =
+      uncertaintyMs === 0
+        ? manifest
+        : {
+            ...manifest,
+            interactions: manifest.interactions
+              .map((i) => ({ ...i, start: Math.ceil(i.start + uncertaintyMs), end: Math.floor(i.end - uncertaintyMs) }))
+              .filter((i) => i.start < i.end),
+          };
     const parent = video.parentElement;
     if (!parent || !view) throw new Error("the video element is not in a document");
     ensureStyles(doc);
@@ -244,6 +356,15 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
 
     const layout = () => {
       const rect = contentRect(video.clientWidth, video.clientHeight, video.videoWidth, video.videoHeight);
+      if (picture && picture.frameWidth > 0 && picture.frameHeight > 0) {
+        // The received frame has black bars. Hotspots belong over the picture inside them (FR-23).
+        const sx = rect.width / picture.frameWidth;
+        const sy = rect.height / picture.frameHeight;
+        rect.x += picture.box.left * sx;
+        rect.y += picture.box.top * sy;
+        rect.width = (picture.box.right - picture.box.left) * sx;
+        rect.height = (picture.box.bottom - picture.box.top) * sy;
+      }
       overlay.style.left = `${video.offsetLeft + video.clientLeft + rect.x}px`;
       overlay.style.top = `${video.offsetTop + video.clientTop + rect.y}px`;
       overlay.style.width = `${rect.width}px`;
@@ -265,7 +386,8 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
       },
       showInfo: (title, body, publisher) => infoDialog(parent, title, body, publisher),
       seek: (timeMs) => {
-        video.currentTime = timeMs / 1000;
+        // A seek target is a time in the reference video.
+        video.currentTime = Math.max(0, (timeMs - offsetMs) / 1000);
       },
     };
 
@@ -296,7 +418,7 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     const render = () => {
       if (destroyed) return;
       const visible = video.paused && !video.seeking && !isExpired(manifest, now());
-      const active = visible ? activeInteractions(manifest, Math.round(video.currentTime * 1000)) : [];
+      const active = visible ? activeInteractions(scheduled, Math.round(video.currentTime * 1000) + offsetMs) : [];
       const key = active.map((i) => i.id).join("\n");
       if (key === shown) return;
       shown = key;
@@ -355,12 +477,18 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
 
   const ready = (async (): Promise<RimpStatus> => {
     try {
-      const result = await load(options);
+      const result = await load(options, video);
       if (destroyed) return { state: "inactive", reason: "the player was removed" };
       if (!result.ok) return { state: "inactive", reason: result.reason };
       if (isExpired(result.manifest, now())) return { state: "inactive", reason: "the manifest has expired" };
-      start(result.manifest, result.allowedDomains);
-      return { state: "active", manifest: result.manifest, skipped: result.skipped, signed: result.signed };
+      start(result);
+      return {
+        state: "active",
+        manifest: result.manifest,
+        skipped: result.skipped,
+        signed: result.signed,
+        ...(result.recovered ? { recovered: result.recovered } : {}),
+      };
     } catch (e) {
       destroy();
       return { state: "inactive", reason: e instanceof Error ? e.message : "the manifest could not be loaded" };

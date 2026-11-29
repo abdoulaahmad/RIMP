@@ -371,3 +371,57 @@ Sprint 3 is complete and awaits the project owner's review. Open items carried f
 ### Out of scope for this sprint
 
 Fine alignment, frame selection at rest, the cache, cropped or sped-up video, and calibration against a corpus.
+
+### Sprint 4 (2026-11-28): Recovery, part 1 (M5)
+
+Awaiting the project owner's review.
+
+| Item | Result |
+| --- | --- |
+| S4-1 Recovery procedure | Done, in `packages/recovery`; every refusal carries its reason |
+| S4-2 Only listed registries, only descriptors | Done. A test records every request: three per recovery, all to the listed registry, the first carrying 12 hashes and times and nothing else |
+| S4-3 Envelope and fingerprint checks | Done. A forged envelope, one signed for other media, and a swapped fingerprint block are each refused |
+| S4-4 Offset against the signed fingerprint | Done, by lowest mean distance over assumed offsets. See "changed from the approved rule" below |
+| S4-5 Proof against the wrong video | Done. A registry offering a genuine envelope for a different video gets nothing shown |
+| S4-6 Time mapping | Done. Intervals are shortened by the uncertainty at both ends |
+| S4-7 Position mapping | Done. Overlap with the drawn button: 0.99 on the shrunken copy and 1.00 on the padded copy |
+| S4-8 Player wiring | Done. Recovery is off unless the host sets `recover` |
+| S4-9 Failures end in ordinary playback | Done for: unknown video, registry unreachable or answering nonsense, forged, mismatched, revoked, ambiguous, consent declined. Not tested: a video whose pixels cannot be read because it lacks cross-origin headers |
+| S4-10 Consent | Done. Nothing is sent before consent; the demo page asks once per visit |
+| S4-11 Recovery time and real recordings | Measured; see below. Decision D13 stands for now |
+| S4-12 Fewer database round trips | Done. A resolve request is two statements, down from three |
+| S4-13 Demo page | Done and live at https://rimp-demo.vercel.app/recover.html, using the production registry, which now holds the placeholder publisher and the trailer |
+| S4-14 Specification | Section 12 written |
+| S4-15 Carried items | The rewrite pattern is tidied and the build warning is gone. The Preview database was not replaced; it still expires on 2026-12-05 |
+
+**On the trailer copies, in three browser engines**
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Trimmed 426 by 240 copy: offset found (true 3300 ms) | 3100 | 3100 | 3100 |
+| Time from start to hotspots ready, local registry | 0.4 to 1.6 s | 1.3 to 1.6 s | 0.8 s |
+
+At the cut between the first and second buttons (4700 ms in the copy), the first button was last shown at 4300 ms and the second first shown at 5500 ms. Nothing showed on the wrong side; 1.2 seconds around the cut show no button. On the public site, from this machine, with three videos recovering at once against the registry in the United States, each took about 3.4 seconds.
+
+**On the eight phone recordings from the spike** (outside the browser, FFmpeg decoding, twelve frames per copy):
+
+| Copies | Accepted | Why the rest were refused |
+| --- | --- | --- |
+| WhatsApp | 5 of 8 | Too few matching frames |
+| 360 wide | 4 of 8 | Too few matches (3), offset uncertain (1) |
+| 15 frames a second | 5 of 8 | Too few matches |
+| Padded | 4 of 8 | Too few matches (3), offset uncertain (1) |
+| Trimmed 3.3 s | 3 of 8 | Too few matches (4), ambiguous (1) |
+| Trimmed 7.7 s and 360 wide | 4 of 8 | Too few matches |
+| **All** | **25 of 48** | |
+
+- **No wrong video was ever accepted:** 336 checks of one clip's frames against another clip's fingerprint, none accepted.
+- **About half of real copies are refused.** In recordings with scrolling, only 5 to 7 of the 12 frames match, because the player's frames do not fall on the reference's half-second grid and the picture moves in between. The rule asks for 60%. This is the same effect the spike reported, and it is what sprint 5's frame selection and fine alignment are meant to address.
+- **Offset error on accepted copies** was up to 525 ms. The uncertainty first stated was 300 ms, which 5 of the 25 exceeded, so a hotspot could have shown up to 225 ms on the wrong side of a boundary. The stated uncertainty is now at least 550 ms, which covers every case measured, at the cost of hotspots appearing later and leaving earlier.
+
+**Changed from the approved rule (D20):** rivals within the same video are judged by how well they explain the frames (mean distance), not by raw count of matching frames. On still scenes, offsets a second or more away still match most frames, so the count-based rule as approved would have refused the trailer itself. The other parts stand: 6 frames and 60%, twice the support of any other video, refusal when the offset is uncertain by more than a second.
+
+- **Tests:** 365 unit tests; 102 browser tests (34 in each of three engines).
+- **Seen once:** with the measurement running at the same time, one WebKit fingerprint test failed (a frame further than 31 bits from the reference). It passed three times when rerun by itself. A frame read before the seek had finished is the likely cause; not confirmed.
+- **Not shown:** recovery of a real recording inside a browser; recovery time on a long recording; a video without cross-origin headers.
+- **Carried to sprint 5:** raising the acceptance rate on recordings with motion; the seek-timing question in WebKit; the Preview database.

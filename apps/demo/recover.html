@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RIMP demo: recovery</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #111827; background: #f8fafc; }
+      main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 26px; margin: 0 0 8px; }
+      h2 { font-size: 17px; margin: 0 0 4px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 20px; }
+      .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; }
+      .card p { margin: 0 0 10px; font-size: 14px; color: #374151; }
+      video { display: block; width: 100%; background: #000; border-radius: 6px; }
+      .status { font-size: 13px; color: #4b5563; margin: 8px 0 0; min-height: 3em; }
+      #consent { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 10px; padding: 14px; margin-top: 16px; }
+      #consent p { margin: 0 0 10px; }
+      #consent button { font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 6px; border: 1px solid #0b3d91; background: #fff; color: #0b3d91; cursor: pointer; margin-right: 8px; }
+      #consent button.primary { background: #0b3d91; color: #fff; }
+      #consent[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>RIMP demo: a video that lost its manifest</h1>
+      <p>
+        The first player below is given a video and its signed manifest. The others are given only a
+        video file, the way one arrives after being sent through a messaging app: renamed, re-encoded,
+        with nothing attached. Each of those players looks at a dozen frames, asks a registry what the
+        video is, and shows the publisher's buttons only if the answer is proved by the publisher's
+        signature and by the frames themselves. Pause a video to see its buttons.
+      </p>
+      <p><a href="/">Back to the first demo</a></p>
+
+      <div id="consent" hidden>
+        <p>
+          To recognise these videos, this page would send 12 frame fingerprints from each one to
+          <strong id="consent-registry"></strong>. A fingerprint is 32 bytes describing roughly what a
+          frame looks like. No frames, video or file names are sent.
+        </p>
+        <button class="primary" id="consent-yes" type="button">Allow</button>
+        <button id="consent-no" type="button">No thanks</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>1. Original, with its manifest</h2>
+          <p>1280 × 720. The manifest is supplied by this page.</p>
+          <div><video id="original" src="/trailer.mp4" controls playsinline preload="metadata"></video></div>
+          <p class="status" id="original-status" role="status">Loading…</p>
+        </div>
+        <div class="card">
+          <h2>2. Trimmed, shrunk and re-encoded</h2>
+          <p>426 × 240, missing its first 3.3 seconds. No manifest.</p>
+          <div><video id="clip-a" src="/copies/clip-a.mp4" controls playsinline preload="metadata"></video></div>
+          <p class="status" id="clip-a-status" role="status">Waiting…</p>
+        </div>
+        <div class="card">
+          <h2>3. Padded with black bars</h2>
+          <p>640 × 640 with the picture in the middle. No manifest.</p>
+          <div><video id="clip-b" src="/copies/clip-b.mp4" controls playsinline preload="metadata"></video></div>
+          <p class="status" id="clip-b-status" role="status">Waiting…</p>
+        </div>
+        <div class="card">
+          <h2>4. A different video</h2>
+          <p>Nobody has registered this one. It should simply play.</p>
+          <div><video id="clip-c" src="/copies/clip-c.mp4" controls playsinline preload="metadata"></video></div>
+          <p class="status" id="clip-c-status" role="status">Waiting…</p>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/recover.ts"></script>
+  </body>
+</html>

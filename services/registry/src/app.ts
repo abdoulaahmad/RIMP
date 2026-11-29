@@ -300,7 +300,9 @@ async function resolve({ request, db, config, now }: Context): Promise<Response>
   // then has its say, instead of the nearest matches of one sample crowding
   // out the rest.
   const perSample = Math.max(1, Math.floor(config.maxAnchors / new Set(times).size));
-  const rows = await db.query<{ t: number; media_id: string; ref_t: number; distance: number; publisher_id: string }>(
+  // Only media with a revision that is neither revoked nor expired can be offered;
+  // that is checked in the same statement, to keep database round trips down.
+  const rows = await db.query<{ t: number; media_id: string; ref_t: number; distance: number; publisher_id: string; latest: number }>(
     `WITH matches AS (
        SELECT q.t AS t, d.media_id, d.t_ms AS ref_t, bit_count(d.hash # q.h::bit(256))::int AS distance, m.publisher_id,
               row_number() OVER (PARTITION BY q.t, d.media_id ORDER BY bit_count(d.hash # q.h::bit(256)), d.t_ms) AS rank
@@ -308,29 +310,24 @@ async function resolve({ request, db, config, now }: Context): Promise<Response>
        JOIN descriptors d ON d.quality >= $3 AND bit_count(d.hash # q.h::bit(256)) <= $4
        JOIN media m ON m.id = d.media_id
        WHERE ($5::text[] IS NULL OR m.publisher_id = ANY($5::text[]))
+     ),
+     usable AS (
+       SELECT media_id, max(revision)::int AS latest FROM manifests
+       WHERE revoked_at IS NULL AND expires_at > $8::timestamptz AND media_id IN (SELECT media_id FROM matches)
+       GROUP BY media_id
      )
-     SELECT t, media_id, ref_t, distance, publisher_id FROM matches WHERE rank <= $7
-     ORDER BY distance, media_id, ref_t, t
+     SELECT matches.t, matches.media_id, matches.ref_t, matches.distance, matches.publisher_id, usable.latest
+     FROM matches JOIN usable ON usable.media_id = matches.media_id
+     WHERE matches.rank <= $7
+     ORDER BY matches.distance, matches.media_id, matches.ref_t, matches.t
      LIMIT $6`,
-    [times, hashes, config.minQuality, config.maxDistance, publishers, config.maxCandidates * config.maxAnchors * 8, perSample],
+    [times, hashes, config.minQuality, config.maxDistance, publishers, config.maxCandidates * config.maxAnchors * 8, perSample, now.toISOString()],
   );
   if (rows.length === 0) return json({ candidates: [] });
-
-  // Only media with a revision that is neither revoked nor expired can be offered.
-  const ids = [...new Set(rows.map((r) => r.media_id))];
-  const usable = new Map(
-    (
-      await db.query<{ media_id: string; latest: number }>(
-        `SELECT media_id, max(revision)::int AS latest FROM manifests
-         WHERE media_id = ANY($1::uuid[]) AND revoked_at IS NULL AND expires_at > $2 GROUP BY media_id`,
-        [ids, now.toISOString()],
-      )
-    ).map((r) => [r.media_id, r.latest]),
-  );
+  const usable = new Map(rows.map((r) => [r.media_id, r.latest]));
 
   const byMedia = new Map<string, { publisher: string; anchors: Anchor[]; samples: Set<number> }>();
   for (const r of rows) {
-    if (!usable.has(r.media_id)) continue;
     let entry = byMedia.get(r.media_id);
     if (!entry) byMedia.set(r.media_id, (entry = { publisher: r.publisher_id, anchors: [], samples: new Set() }));
     entry.samples.add(r.t);

@@ -89,5 +89,21 @@ async function resolve(src: string, registry: string, publishers: string[]) {
   }
 }
 
-Object.assign(window, { run, fingerprint, sample, resolve });
+/** Attach the player to a video with no manifest, with recovery on, trusting the demo publisher and one registry. */
+async function recoverInto(src: string, registry: string, publicKey: string, consent?: "accept" | "decline") {
+  const video = document.querySelector<HTMLVideoElement>("#v")!;
+  await new Promise<void>((done) => {
+    video.addEventListener("loadedmetadata", () => done(), { once: true });
+    video.src = src;
+  });
+  const asked: string[] = [];
+  const trustPolicy = { publishers: { "example.org": { keys: [{ kid: "demo-2026-11", publicKey }], registries: [registry] } } };
+  const status = await attachRimp(video, {
+    trustPolicy,
+    recover: consent ? { consent: async (r) => (asked.push(r), consent === "accept") } : true,
+  }).ready;
+  return { status, asked };
+}
+
+Object.assign(window, { run, fingerprint, sample, resolve, recoverInto });
 document.body.dataset.ready = "true";

@@ -3,5 +3,5 @@
   "framework": null,
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/v1/:path*", "destination": "/api/index?__path=:path*" }]
+  "rewrites": [{ "source": "/v1/:path*", "destination": "/api/index" }]
 }

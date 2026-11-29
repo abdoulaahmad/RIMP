@@ -48,3 +48,13 @@ export async function* frames(file, { width, height }, intervalMs = 500) {
     }
   }
 }
+
+/** One frame, the one shown at a given time, at the video's own size. */
+export function frameAt(file, { width, height }, timeMs) {
+  const out = execFileSync(
+    ffmpegPath(),
+    ["-v", "error", "-ss", (timeMs / 1000).toFixed(3), "-i", file, "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+    { maxBuffer: width * height * 3 + 1024 },
+  );
+  return out.length === width * height * 3 ? new Uint8Array(out.buffer, out.byteOffset, out.length) : null;
+}

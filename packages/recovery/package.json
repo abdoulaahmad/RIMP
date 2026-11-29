@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@rimp/fingerprint": "*", "@rimp/trust": "*" }
+  "dependencies": { "@rimp/core": "*", "@rimp/fingerprint": "*", "@rimp/spec": "*", "@rimp/trust": "*" }
 }

@@ -42,10 +42,10 @@ export async function handler(request: Request): Promise<Response> {
   // either the original path or its own, with the original in a query parameter.
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/v1")) {
-    const original = url.searchParams.get("__path");
+    const original = url.searchParams.get("path");
     if (original !== null) {
       url.pathname = `/v1/${original}`;
-      url.searchParams.delete("__path");
+      url.searchParams.delete("path");
       request = new Request(url, request);
     }
   }

@@ -160,3 +160,4 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Recovery is opt-in:** a host must enable it; a trust policy alone does not make the player contact a registry about a video.
 - **Demo data** (the placeholder publisher `example.org` and the trailer) goes on the production registry so the public demo can use it.
 - **Acceptance rule, starting values:** at least 6 matching samples and 60% of usable samples; a rival has at most half the winner's support; nearby offsets count as uncertainty and shorten hotspots; uncertainty over 1 second is refused. To be calibrated in sprint 7.
+- **Amended during the sprint, for the project owner's review:** within one video, a rival offset is judged by mean distance, not by count of matching frames, because still scenes match at many offsets. The stated uncertainty has a floor of 550 ms, after errors of up to 525 ms were measured on real recordings.

@@ -4,7 +4,7 @@ Specification, version 0.2, working draft.
 
 | Status | Date |
 | --- | --- |
-| Draft. Sections 3 to 11 are implemented and tested. Section 12 is a placeholder. | 2026-11-28 |
+| Draft. Sections 3 to 12 are implemented and tested. Thresholds in sections 10 and 12 are uncalibrated. | 2026-11-28 |
 
 This document is written for anyone implementing a RIMP player, publishing tool or registry. It does not depend on the reference implementation in this repository. Where the two disagree, that is a defect in one of them and should be reported.
 
@@ -352,7 +352,50 @@ Success is `201` with `{ "mediaId", "revision" }`. An oversized envelope or bloc
 
 ## 12. Recovery
 
-*To be specified in sprints 4 and 5.* The procedure by which a player that has only a stripped video finds, verifies and aligns its manifest. Drafted in `docs/03-design/architecture.md`, sections 4.3 and 5.
+Recovery is how a player that has only a video, with no manifest and no reliable metadata, obtains the manifest and proves it belongs to that video.
+
+### 12.1 When it runs
+
+A player MUST NOT attempt recovery unless the host has enabled it. A trust policy that lists registries is not, by itself, permission to contact them about a video. A host MAY require the viewer's consent first; if it does, the player MUST NOT send anything to a registry before consent is given, and a refusal ends in ordinary playback.
+
+### 12.2 Procedure
+
+1. **Sample.** Compute descriptors (section 10.1) for a set of frames of the received video, with black bars found from those same frames (section 10.2). Frames and video never leave the device.
+2. **Resolve.** For each registry in the trust policy, send the descriptors and the publishers that policy lists for that registry (section 11.1). A registry that fails or answers nonsense is treated as having no answer.
+3. **Discard.** Drop any candidate whose publisher was not among those asked for.
+4. **Verify the envelope.** Fetch the candidate's envelope and verify it as in section 6.2, requiring the fingerprint summary. The verified manifest's `mediaId` and `publisher` MUST equal the candidate's.
+5. **Verify the fingerprint.** Fetch the fingerprint block and check its SHA-256 digest and record count against the signed summary.
+6. **Align.** Compare the player's own descriptors with the signed fingerprint to find the offset between the two timelines (section 12.3). If no offset is supported well enough, the candidate is rejected.
+7. **Choose.** If candidates for more than one media ID survive, the one with the most matching samples is used only if it has at least twice the support of the next; otherwise nothing is used.
+8. **Apply** revisions and expiry as for any manifest (section 8).
+
+A failure at any step yields no manifest and ordinary playback (section 9).
+
+Step 6 is what makes a registry untrusted in fact. A registry, or anyone who has tampered with one, can pair a genuine signed envelope with the wrong video; the player's own frames then fail to match the signed fingerprint, and nothing is shown. A registry's anchors (section 11.1) are used only to decide which candidates to examine.
+
+### 12.3 Alignment
+
+Reference time equals received time plus an offset. For an assumed offset, each sample is compared with the reference record nearest in time to its expected position, if one lies within 250 ms. A sample matches at 31 bits or fewer. The cost of an offset is the mean distance in bits over all samples, with a sample that has no match counted as 64.
+
+The estimate is taken from the offset of lowest cost. Neighbouring offsets whose cost is within 3 bits of the lowest cannot be told apart from it; the estimate is the middle of that run. The estimate's **uncertainty** is half the run's width, but never less than 500 ms (one step of the reference grid), plus the spacing at which offsets were tried. The floor comes from measurement: on real recordings the estimate was as much as 525 ms from the truth.
+
+A match is refused when:
+
+- fewer than 6 samples match, or fewer than 60% of the samples that overlap the reference;
+- the run of indistinguishable offsets is wider than 1 second, as for a video that shows one unchanging screen;
+- some other place on the timeline explains the samples about as well (within 6 bits of the lowest cost), as for a video that repeats.
+
+These numbers are starting values. They have not been calibrated against a corpus and are expected to change.
+
+### 12.4 Using a recovered manifest
+
+- **Time.** An interaction is active when received time plus the offset lies in its interval, after the interval has been shortened at both ends by the uncertainty. An interaction whose interval shrinks to nothing is not shown. A hotspot is therefore never presented over a moment it was not authored for, at the cost of appearing slightly late and leaving slightly early.
+- **Position.** Regions are fractions of the picture. When the received frame has black bars, the picture is the content box found in step 1, and regions are placed within it.
+- **Seek.** A `seek` target is a reference time; the player moves to that time minus the offset, and not before the start of the received video.
+
+### 12.5 Not yet specified
+
+Alignment finer than the 500 ms sampling grid, choosing frames at rest, and caching recovered manifests on the device are planned and not yet part of this specification.
 
 ## 13. Conformance
 
@@ -370,6 +413,7 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 10.1 step 4 | `packages/fingerprint/test/pdq.test.ts`: 36 images hashed bit for bit as the reference implementation does |
 | 10.1 to 10.6 | `packages/fingerprint/test/frame-block.test.ts`; `apps/demo/e2e/fingerprint.spec.ts` in three browser engines |
 | 11 | `services/registry/test`; `apps/demo/e2e/registry.spec.ts`, browser to registry across origins |
+| 12 | `packages/recovery/test/align.test.ts`; `services/registry/test/recover.test.ts`; `apps/demo/e2e/recovery.spec.ts` in three browser engines |
 
 ## 14. Security considerations
 
@@ -385,4 +429,5 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | --- | --- |
 | 0.2 draft, 2026-11-28 | First standalone specification: manifest, actions, envelope, trust, action rules, revisions, presentation. Supersedes the whitepaper draft 0.1 for these topics. |
 | 0.2 draft, 2026-11-28 | Section 10 added: fingerprint computation, block format and binding. |
+| 0.2 draft, 2026-11-28 | Section 12 added: recovery. |
 | 0.2 draft, 2026-11-28 | Section 11 added: registry interface. In section 8.4, a valid newer revision now takes precedence over a report that the held one is revoked. |

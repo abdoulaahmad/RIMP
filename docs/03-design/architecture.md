@@ -4,7 +4,7 @@ Purpose: describe the parts of the MVP, what each is responsible for, and how th
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.1 | 2026-11-28 |
+| Approved | 1.2 | 2026-11-28 |
 
 Requirement IDs refer to the [SRS](../02-requirements/srs.md). Reasons for the main choices are in the [decision log](decision-log.md).
 
@@ -101,6 +101,8 @@ Frames are read by drawing a video element to a canvas. This needs the media to 
 Each seek costs time, so the 2-second recovery target (NFR-3) is at risk with this method; see risk R12. A faster decoder path (WebCodecs) is the fallback if measurements require it.
 
 ### 5.2 Offset estimation
+
+*As built in sprint 4, this differs from the plan below: the offset is chosen by lowest mean distance against the whole signed fingerprint, on a 50 ms grid of assumed offsets, with no separate fine stage yet. The specification, section 12.3, is the current statement. The fine stage described here is sprint 5's work.*
 
 The player's samples do not fall on the reference grid: a received frame can lie up to 250 ms from the nearest reference sample. Estimation therefore has two stages.
 
