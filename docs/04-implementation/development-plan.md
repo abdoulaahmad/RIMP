@@ -29,7 +29,7 @@ Durations are estimates for one developer and are the least certain part of this
 | M1 | Built 2026-11-28. 122 unit tests and 9 browser tests pass in Chrome. The trailer has four hotspots, one per action type. Not yet tried in Firefox or Safari, or with a screen reader. |
 | M2 | Built 2026-11-28 as sprint 1; awaiting the project owner's review. 208 unit tests; 16 browser tests passing in each of Chrome, Firefox and WebKit. The newer-revision and revocation lookup (part of FR-13) waits for the registry. |
 | M3 | Built 2026-11-28 as sprint 2; awaiting the project owner's review. PDQ matches the reference bit for bit; WhatsApp copies of the eight spike clips match on every frame. Results are in the sprint plan. |
-| M4 | Part A built 2026-11-28 in sprint 3: the registry runs and is tested locally, including from browsers across origins. Not deployed; deployment waits for the Vercel projects and Neon database. |
+| M4 | Part A built 2026-11-28 in sprint 3: the registry runs and is tested locally, including from browsers across origins. The same code has run against the project's Neon database on a `dev` branch. Not deployed; deployment waits for the Vercel projects. |
 | M5 to M7 | Not started. |
 
 ## 2. Order and dependencies

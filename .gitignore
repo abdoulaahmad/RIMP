@@ -13,3 +13,4 @@ test-results/
 playwright-report/
 keys/
 .registry-data/
+.neon

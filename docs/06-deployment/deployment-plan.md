@@ -4,7 +4,7 @@ Purpose: say how the MVP is released and how a bad release is undone.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; nothing is deployed | 0.1 | 2026-11-28 |
+| Draft; database connected, nothing deployed | 0.2 | 2026-11-28 |
 
 Platform details here are to be checked against current Vercel and Neon documentation when the projects are created.
 
@@ -17,6 +17,22 @@ Platform details here are to be checked against current Vercel and Neon document
 | Registry API | Vercel functions | A subdomain of the publisher's domain |
 | Database | Neon Postgres | Not public |
 | Demo video | Vercel for the trailer | With CORS headers |
+
+### Neon, as set up on 2026-11-28
+
+- Project `calm-frog-91798778`, region `us-east-2`, Postgres 18. Branches: `production` (default, no registry tables yet) and `dev` (expires after 7 days, per `neon.ts`).
+- `neon env pull` writes `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) for the checked-out branch into `.env.local`, which is not committed.
+- The registry reaches Neon through `node-postgres` (`services/registry/src/postgres.ts`). Serving uses the pooled address; migrations use the direct one.
+- Commands, from the repository root:
+
+```
+neon checkout dev                                   # choose the branch; rewrites .env.local
+REGISTRY_DB=neon npm run admin -w @rimp/registry -- list    # applies pending migrations, then lists
+REGISTRY_DB=neon npm run dev -w @rimp/registry              # serve the registry from Neon
+REGISTRY_TEST_DB=neon npx vitest run services/registry      # tests, each in a throwaway schema; refuses production
+```
+
+Without `REGISTRY_DB=neon` every command uses a local database.
 
 ## 2. Environments
 

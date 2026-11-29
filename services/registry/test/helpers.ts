@@ -2,7 +2,37 @@ import { serializeFingerprint, summarizeFingerprint, type Descriptor } from "@ri
 import { encodeBase64Url, signEnvelope } from "@rimp/trust";
 import { makeKey, manifest as baseManifest, type TestKey } from "../../../packages/trust/test/helpers.ts";
 import { admin, createRegistry, defaultConfig, migrate, type RegistryConfig } from "../src/index.ts";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { openPglite } from "../src/pglite.ts";
+import { openPostgres } from "../src/postgres.ts";
+
+/**
+ * A fresh, empty database for one test. Normally Postgres inside Node.
+ * With REGISTRY_TEST_DB=neon, a new schema on the Neon branch in .env.local,
+ * dropped again when the test closes it. Never run that against production.
+ */
+async function freshDatabase(): Promise<Awaited<ReturnType<typeof openPglite>>> {
+  if (process.env.REGISTRY_TEST_DB !== "neon") return openPglite();
+  const envFile = fileURLToPath(new URL("../../../.env.local", import.meta.url));
+  if (!process.env.DATABASE_URL_UNPOOLED && existsSync(envFile)) process.loadEnvFile(envFile);
+  const url = process.env.DATABASE_URL_UNPOOLED;
+  if (!url) throw new Error("REGISTRY_TEST_DB=neon needs DATABASE_URL_UNPOOLED");
+  if ((process.env.NEON_BRANCH ?? "production") === "production") throw new Error("refusing to run tests against the production branch");
+  const schema = `t_${crypto.randomUUID().replaceAll("-", "")}`;
+  const setup = openPostgres({ connectionString: url, max: 1 });
+  await setup.query(`CREATE SCHEMA ${schema}`);
+  await setup.close();
+  const db = openPostgres({ connectionString: url, max: 2, schema });
+  return {
+    query: db.query,
+    batch: db.batch,
+    async close() {
+      await db.query(`DROP SCHEMA ${schema} CASCADE`);
+      await db.close();
+    },
+  };
+}
 
 export { makeKey, type TestKey };
 export const ORIGIN = "https://registry.test";
@@ -42,7 +72,7 @@ export interface World {
 }
 
 export async function world(config: Partial<RegistryConfig> = {}): Promise<World> {
-  const db = await openPglite();
+  const db = await freshDatabase();
   await migrate(db);
   const key = await makeKey();
   await admin.addPublisher(db, "example.org");

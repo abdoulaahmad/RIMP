@@ -26,7 +26,8 @@ npm run test:e2e   # browser tests; uses the installed Chrome
 | `packages/recovery` | The player's registry client |
 | `services/registry` | The registry: HTTP interface over Postgres |
 | `apps/demo` | Demo page with a generated trailer |
-| `tools` | Scripts that generate the fixtures and the trailer |
+| `tools` | Scripts that generate the fixtures and the trailer, register it, and resolve a video file |
+| `neon.ts` | Neon project configuration |
 | `spike` | The throwaway feasibility measurement (M0) |
 
 ## Where to start

@@ -254,3 +254,21 @@ Awaiting the project owner's review. Part B (deployment) has not started; it nee
 - **Changed from the design:** the player prefers a valid newer revision over a report that its current one is revoked; previously a revocation report ended the check.
 - **Not shown:** anything on Vercel or Neon; search time at a realistic size (48 descriptors is tiny); behaviour under concurrent registrations beyond the uniqueness rule.
 - **Carried forward:** part B.
+
+### Sprint 3, part B, database half (2026-11-28): Neon
+
+The project owner supplied Neon's setup steps for project `calm-frog-91798778`. Vercel is not set up, so S3-12 is half done and S3-14 is not started.
+
+| Item | Result |
+| --- | --- |
+| Neon CLI, project link, `neon.ts`, `neon deploy` | Done. Deploy reported no changes: the project already had Postgres. Connection details are in `.env.local`, which Git ignores |
+| Driver | `node-postgres`, as Neon's guidance gives for Vercel. Pooled connection for serving, direct connection for migrations |
+| S3-13 Confirm the SQL on Neon | Done on a `dev` branch, Postgres 18.7. The bit operations and casts the registry relies on behave as they do locally |
+| End to end on Neon | Done on `dev`: migrations applied, the trailer registered through the HTTP interface, read back byte for byte, found again from a trimmed copy and from a padded copy; an unrelated video, an unlisted publisher and a wrong token got nothing; after revoking the revision the trailer was no longer offered |
+| `production` branch | Untouched. No tables have been created there |
+
+- **Timing, from this machine to Neon in `us-east-2`:** about 215 ms per query and 2 seconds to open a connection. A resolve request took 0.5 to 0.8 seconds once connected, almost all of it network round trips, since each request makes three or four queries. This says little about a deployment, where the function and database sit in the same region; it does say the number of queries per request matters, and that is worth reducing.
+- **Tests on Neon:** the first full run passed 56 tests and lost 3 to timeouts and one dropped connection; those 3 passed when rerun. The run took 30 minutes because of the latency above.
+- **Safety:** scripts use Neon only when `REGISTRY_DB=neon` is set, and the test helper refuses to run against a branch named `production`.
+- **Side effect:** `neon init -y` installed Neon's plugin and skills into Claude Code, Claude Desktop, VS Code and other coding tools on this machine, beyond this repository.
+- **Left on the `dev` branch:** the registry tables, the demo publisher, and the trailer with its one revision revoked. The branch expires on 2026-12-05.
