@@ -393,21 +393,38 @@ A frame caught while the picture is moving, as during scrolling, usually matches
 
 A frame is at rest when the frame 250 ms later is within 8 bits of it. Its sample time is the middle of that quarter second. The second set is compared only with fingerprints already fetched and verified; nothing more is sent to a registry. The acceptance rule is unchanged.
 
-Measured on 48 copies of eight phone recordings: the first set alone accepted 31, the second set a further 12, and no copy was accepted against another recording's fingerprint in 455 trials.
+Where to look is the player's choice. The verified fingerprint itself says where the original is at rest: two neighbouring records within 8 bits of each other. A player MAY look there first, at the offsets the first samples best fit, and MAY stop as soon as the frames gathered are accepted. This changes which frames are read, not the rule they must pass. If looking there does not decide the matter, the player SHOULD look through the whole video before refusing.
 
-### 12.5 Using a recovered manifest
+Measured on 48 copies of eight phone recordings, reading each copy's frames as a browser shows them: the first set alone accepted 29, the second set the other 19, and no copy was accepted against another recording's fingerprint. Looking where the fingerprint pointed decided 11 of the 19 in 12 to 18 frame reads; the other 8 needed 36 to 78. An earlier measurement, which read the frame after each instant instead of the one shown at it, accepted 43 of the 48.
+
+### 12.5 Narrowing the offset
+
+The offset from section 12.3 is known only to about half a second, because the reference is sampled every 500 ms. After a match is accepted, a player MAY narrow it:
+
+1. Find **changes** in the reference: two neighbouring records, at most 600 ms apart, that differ by 64 bits or more, where the record after the second matches the second. The picture changed at some moment after the first record's time and no later than the second's.
+2. For each change, find the moment in the received video at which frames begin to match the second record, by halving the stretch of time in which it must lie until that stretch is 40 ms or less. The stretch must begin with a frame that does not match the second record and end with one that does; otherwise the change is not used.
+3. Each located change bounds the offset: it is more than the first record's time minus the end of the located stretch, and at most the second record's time minus its start. Each bound is widened by 100 ms at both ends, for frame timing in the two videos.
+4. The offset lies in every bound at once, and within the accepted estimate's uncertainty. If at least two changes were located and these have a common range, the offset becomes the middle of that range and the uncertainty half its width. If they have none, or fewer than two changes were located, the accepted estimate stands unchanged.
+
+Narrowing never turns a refusal into an acceptance and never widens the uncertainty. A player SHOULD present interactions as soon as the match is accepted and narrow afterwards.
+
+Measured on the same 48 copies: 42 were narrowed, to between ±175 and ±338 ms, and the true offset lay within the stated uncertainty in all 42, the closest by 50 ms. Six, all of one recording that scrolls without settling, had too few usable changes and kept ±550 ms. With a bound of 50 ms instead of 100, two copies converted to 15 frames per second sat exactly on the edge. The values 64, 40 and 100 are starting values.
+
+**Timelines differ between browsers.** For a trimmed copy whose first frame comes some time after the trim point, Chrome and WebKit keep that delay and Firefox shows the first frame at time zero; on one recording the two timelines differ by 278 ms. An offset is therefore a property of the video as one player presents it. It MUST NOT be carried from one player to another.
+
+### 12.6 Using a recovered manifest
 
 - **Time.** An interaction is active when received time plus the offset lies in its interval, after the interval has been shortened at both ends by the uncertainty. An interaction whose interval shrinks to nothing is not shown. A hotspot is therefore never presented over a moment it was not authored for, at the cost of appearing slightly late and leaving slightly early.
 - **Position.** Regions are fractions of the picture. When the received frame has black bars, the picture is the content box found in step 1, and regions are placed within it.
 - **Seek.** A `seek` target is a reference time; the player moves to that time minus the offset, and not before the start of the received video.
 
-### 12.6 Reading frames
+### 12.7 Reading frames
 
 How a player obtains frames is not part of this specification, only which frames they are (section 10.3). The reference implementation seeks hidden video elements, three at once. A frame MUST NOT be read before the seek to it has completed and its data is available; reading early yields the previous frame.
 
-### 12.7 Not yet specified
+### 12.8 Not yet specified
 
-Alignment finer than the 500 ms sampling grid and caching recovered manifests on the device are planned and not yet part of this specification.
+Caching recovered manifests on the device is planned and not yet part of this specification. So is alignment finer than section 12.5 gives, which would need the fingerprint to record where each change falls.
 
 ## 13. Conformance
 
@@ -443,4 +460,5 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 0.2 draft, 2026-11-28 | Section 10 added: fingerprint computation, block format and binding. |
 | 0.2 draft, 2026-11-28 | Section 12 added: recovery. |
 | 0.2 draft, 2026-11-28 | Section 12.4 added: a second look at frames at rest. Section 10.3 states which frame a sampling instant means. |
+| 0.2 draft, 2026-11-29 | Section 12.4: where to look for frames at rest. Section 12.5 added: narrowing the offset at changes of scene. Later parts of section 12 renumbered. |
 | 0.2 draft, 2026-11-28 | Section 11 added: registry interface. In section 8.4, a valid newer revision now takes precedence over a report that the held one is revoked. |

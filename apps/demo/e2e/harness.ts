@@ -98,11 +98,14 @@ async function recoverInto(src: string, registry: string, publicKey: string, con
   });
   const asked: string[] = [];
   const trustPolicy = { publishers: { "example.org": { keys: [{ kid: "demo-2026-11", publicKey }], registries: [registry] } } };
-  const status = await attachRimp(video, {
+  const player = attachRimp(video, {
     trustPolicy,
     recover: { ...(consent ? { consent: async (r: string) => (asked.push(r), consent === "accept") } : {}), ...(method ? { method } : {}), ...(decoders ? { decoders } : {}) },
-  }).ready;
-  return { status, asked };
+  });
+  const status = await player.ready;
+  // The status once the offset has been narrowed, which happens after hotspots are in place.
+  const refined = await player.refined;
+  return { status, asked, refined };
 }
 
 Object.assign(window, { run, fingerprint, sample, resolve, recoverInto });

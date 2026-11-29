@@ -18,6 +18,8 @@ interface Outcome {
     recovered?: { offsetMs: number; uncertaintyMs: number; support: number; samples: number; method: string; timing: { sampleMs: number; totalMs: number } };
   };
   asked: string[];
+  /** The status after the offset has been narrowed; the same as `status` when it was not. */
+  refined: { recovered?: { offsetMs: number; uncertaintyMs: number; refined?: { changes: number; reads: number; ms: number } } };
 }
 
 async function recoverInto(page: Page, src: string, consent?: "accept" | "decline"): Promise<Outcome> {
@@ -61,12 +63,16 @@ test.beforeAll(async ({ request }) => {
 
 test("a trimmed, shrunken copy with no manifest recovers its hotspots at the right time and place (TC-10, TC-11, TC-12)", async ({ page, browserName }) => {
   // The copy starts 3.3 s into the trailer and is 426 x 240.
-  const { status } = await recoverInto(page, "/e2e/assets/trailer-trimmed-small.mp4");
+  const { status, refined } = await recoverInto(page, "/e2e/assets/trailer-trimmed-small.mp4");
   expect(status.state).toBe("active");
   expect(status.manifest!.mediaId).toBe(TRAILER);
   const r = status.recovered!;
   expect(Math.abs(r.offsetMs - 3300)).toBeLessThanOrEqual(r.uncertaintyMs);
   expect(r.uncertaintyMs).toBeLessThanOrEqual(550);
+  // Hotspots were in place at `status`; the narrowing came afterwards and must stay honest.
+  const fine = refined.recovered!;
+  expect(Math.abs(fine.offsetMs - 3300)).toBeLessThanOrEqual(fine.uncertaintyMs);
+  expect(fine.uncertaintyMs).toBeLessThanOrEqual(r.uncertaintyMs);
 
   // Copy time 2 s is trailer time 5.3 s: the "Read the docs" button (1 s to 8 s).
   await pausedAt(page, 2);
@@ -98,6 +104,7 @@ test("a trimmed, shrunken copy with no manifest recovers its hotspots at the rig
   console.log(
     `[measure] ${browserName} recovery by ${r.method}: offset ${r.offsetMs} ms (true 3300), uncertainty ±${r.uncertaintyMs} ms, ${r.support}/${r.samples} samples; ` +
       `sampling ${Math.round(r.timing.sampleMs)} ms, total ${Math.round(r.timing.totalMs)} ms; overlap ${iou.toFixed(3)}; ` +
+      (fine.refined ? `narrowed to ${fine.offsetMs} ms ±${fine.uncertaintyMs} ms from ${fine.refined.changes} scene changes in ${Math.round(fine.refined.ms)} ms more; ` : "not narrowed; ") +
       `at the 4700 ms cut the first button was last shown at ${lastFirst} ms and the second first shown at ${firstSecond} ms`,
   );
   expect(lastFirst).toBeGreaterThan(3500);

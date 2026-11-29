@@ -16,3 +16,4 @@ keys/
 .neon
 services/registry/dist/
 .vercel
+*.tsbuildinfo

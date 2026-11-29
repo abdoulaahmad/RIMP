@@ -561,3 +561,96 @@ Awaiting the project owner's review. **The goal was only partly met.** Recovery 
 - **Tests:** 369 unit tests; 117 browser tests across three engines, all passing in a full run after the last change.
 - **What would actually fix the speed:** decoding without a seek per frame through the browser's video decoder interface, with a parser for the file format. That is a larger piece of work with its own risks in Safari, and is not started. A cheaper step is to make the second look stop as soon as it has enough frames at rest and to look first where the first look's matching frames were.
 - **Carried forward:** fine alignment; the decoder path; the cache; fullscreen; the Preview database; desktop recordings with long still screens.
+
+## 11. Sprint 6, continued: the cheap steps
+
+**Status:** chosen by the project owner on 2026-11-28 ("take the cheap steps, then move to the studio"). The decoder path is put off until the benchmark gives data to judge it by. The studio follows, as sprint 7, with its own backlog for approval.
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S6-7 | Second look guided by the signed fingerprint: look where the candidate's fingerprint says the picture is at rest, at the offsets the first look suggested, and stop as soon as the match is decided | Frame reads in the second look reported against the present 96; acceptance on the 48 copies not below 43, with no wrong accept | Must |
+| S6-8 | Fine alignment: after a match is accepted, find where the received video changes scene and compare with where the signed fingerprint says it does; narrow the offset only when two or more changes agree | Every refined offset on the 48 copies within its stated uncertainty; the uncertainty reported against 550 ms | Must |
+| S6-9 | Fine alignment runs after hotspots are already shown, so it adds nothing to the time to recover | Shown in a browser test | Should |
+| S6-10 | Real recordings re-timed in three browsers | Figures reported against the table above | Must |
+
+### Sprint 6, continued (2026-11-29): the cheap steps
+
+Awaiting the project owner's review. All four items were met.
+
+| Item | Result |
+| --- | --- |
+| S6-7 Guided second look | Done. On the 48 copies, 19 needed a second look. For 11 the guide decided it in 12 to 18 frame reads; the other 8 fell back to looking everywhere and took 36 to 78, since that look now also stops when decided. Before, a second look read about 90 to 98. **All 48 copies accepted, none against another recording** |
+| S6-8 Fine alignment | Done. 42 of 48 narrowed, from ±550 ms to between ±175 and ±338 ms (middle value ±250). The true offset lay inside the stated range in all 42; the closest margin was 50 ms. Six copies, all of the one recording that scrolls without settling, could not be narrowed |
+| S6-9 Narrowing after hotspots are shown | Done. `ready` settles as before; a new `refined` settles when narrowing has been tried |
+| S6-10 Real recordings in three browsers | Done; table below. All 12 runs recovered the right recording, with the true offset inside both the first and the narrowed range |
+
+**Time until hotspots are in place**, three browsers running side by side, so on the slow side. In brackets, sprint 6's figure:
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Little motion, WhatsApp copy | 1.8 s (1.2) | 1.2 s (2.3) | 1.5 s (1.3) |
+| Little motion, trimmed full-size copy | 2.4 s (1.8) | 3.8 s (2.7) | 5.2 s (5.1) |
+| Scrolling, WhatsApp copy | 5.4 s (11.4) | 3.0 s (10.0) | 1.7 s (4.5) |
+| Scrolling, trimmed full-size copy | 5.3 s (25.0) | 4.8 s (17.5) | 7.8 s (20.1) |
+
+- Chrome running alone took 0.9, 1.7, 1.7 and 4.1 s for the four rows.
+- The first two rows did not change in method; their differences from sprint 6 are run-to-run variation under load. The gain is in the scrolling rows: the second look read 12 frames in every case.
+- **The 2-second target is still not met** for full-size copies, and for scrolling copies only sometimes.
+- **Narrowing takes a further 2 to 14 seconds** in the background (33 to 48 frame reads). Until it finishes, hotspots use the ±550 ms margin.
+- **The demo trailer is not narrowed.** It has one change of scene sharp enough to use, and two are required. Its margin stays ±550 ms.
+
+**Two corrections to earlier records.**
+
+- *The "true" offsets of trimmed copies were wrong.* These phone recordings have gaps between frames of up to a second. A copy trimmed at 3.3 s starts at the next frame, which for one recording is at 3.578 s. Measurements since sprint 4 took 3.3 s as the truth, so some reported errors were overstated; the 525 ms "worst error" that set the ±550 ms margin in sprint 4 may be one of them. The margin was not lowered on that account.
+- *The 43 of 48 from sprint 5* came from a tool that read the frame after each instant, not the frame shown at it. Reading frames as a browser does, the same rule accepts all 48. The method did not get better; the measurement was pessimistic.
+
+**A finding about browsers.** Chrome and WebKit place that trimmed copy's first frame 278 ms into its timeline; Firefox places it at zero. Each browser's recovered offset is right for its own timeline (3.3 s and 3.58 s). The test now accepts either. An offset must not be shared between players (specification section 12.5).
+
+- **Tests:** 382 unit tests and 117 browser tests across three engines, all passing in a full run after the last change. An earlier three-engine run had one failure, on the wrong "true" offset in Firefox described above; the test was corrected, not the code. One unit test failed once in one earlier run and passed in every run before and after; which test was not captured.
+- **Not done, and not in scope:** the decoder path; the cache; fullscreen; the Preview database (expires 2026-12-05).
+- **Open:** narrowing is slow; why the guide fails on one recording (`YouTube__setting`, 7 of the 8 fallbacks) was not investigated; all thresholds remain uncalibrated, and these 48 copies were used both to choose the 100 ms allowance and to check it.
+
+## 12. Sprint 7 backlog: Authoring studio (M6)
+
+**Status:** draft for the project owner's approval. No studio code is written before that.
+
+**Goal:** a publisher can take a video file, mark what is clickable, and end with a signed, registered manifest that plays in the demo and can be recovered from a stripped copy, without editing JSON by hand or using the command-line tools (FR-33 to FR-35).
+
+### Backlog
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S7-1 | `apps/studio`: a static site, built like the demo | Builds; opens with no network requests other than its own files | Must |
+| S7-2 | Open a video file from the device. The file is never uploaded | Plays in the studio; the network log shows no request carrying it | Must |
+| S7-3 | Draw a region over the paused picture; move and resize it; regions stored as fractions of the picture | A drawn region matches its stored fractions to within one pixel at two window sizes | Must |
+| S7-4 | Set an interaction's interval from the current time ("starts here", "ends here") and by typing; a list of interactions in time order | Intervals are whole milliseconds, half-open, and survive a reload of the saved manifest | Must |
+| S7-5 | Label and action forms for the four actions, checked as you type by the same validator the player uses, with the limits shown | An invalid manifest cannot be signed; each fault is named next to the field | Must |
+| S7-6 | Manifest settings: publisher domain, expiry, media ID (generated), revision | The result passes `validateManifest` | Must |
+| S7-7 | Preview with the real player, not an imitation | Pausing in the preview shows what a viewer would see | Must |
+| S7-8 | Fingerprint the video in the browser, with progress and a coverage report | The block is the one `fingerprintVideo` gives; coverage and discarded frames are shown | Must |
+| S7-9 | Sign with a private key read from a file on the device at each signing. The key is not stored and not sent | The envelope verifies under the matching public key; a test shows no request and no storage holds the key | Must |
+| S7-10 | Register the envelope and fingerprint with a registry, using a publisher token typed in and kept only in memory | The trailer authored in the studio is registered on a local registry and then recovered from a stripped copy in a browser test | Must |
+| S7-11 | Export the manifest, envelope and fingerprint as files | The exported files work in the demo when hosted statically (FR-35) | Should |
+| S7-12 | Open an existing manifest or envelope to edit, and publish it as the next revision | Revision 2 replaces revision 1 for a viewer | Should |
+| S7-13 | Show the trust policy entry a host needs to pin this publisher | The entry, pasted into the demo's policy, makes the manifest play | Should |
+| S7-14 | Generate a key pair in the studio and save the private key to a file | The public key matches; the private key appears nowhere but the saved file | Could |
+| S7-15 | Deploy the studio as a third Vercel site | Reachable; done only on the project owner's word | Could |
+
+### Points to settle at planning
+
+1. **Framework.** The architecture names Vue for the studio. The player and demo use none. Recommendation: Vue, as designed, because the studio is forms, lists and shared state, which is where a framework pays for itself; it adds one dependency to one app and none to the player.
+2. **Publishers and keys are still created by the registry's administrator**, with the command-line tool. The studio registers media for a publisher that already exists. Self-service sign-up is outside the MVP.
+3. **Which browser fingerprints.** Browsers decode video slightly differently (risk R5). Sprint 2 measured the difference as a few bits. The studio will state which browser made a fingerprint; whether that matters is a question for the benchmark.
+4. **A private key in a web page.** The studio will load no third-party script and will carry a strict content security policy, since any script on the page could read the key while it is in use.
+
+### Risks to this sprint
+
+| Risk | Response |
+| --- | --- |
+| Scope grows into a video editor | Keep to what authoring the trailer needs: rectangles, intervals, four actions. No undo history, no moving regions, no phone layout |
+| Fingerprinting a long video in a browser tab is slow | Progress shown and cancellable; the measured rate is reported |
+| The studio's drawing and the player's placement disagree | Both use the same geometry code; S7-3 and S7-7 test it |
+
+### Out of scope for this sprint
+
+Accounts and sign-up, several people editing at once, regions that move with the picture, undo history, phone layouts, and the decoder path for faster recovery.

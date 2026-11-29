@@ -51,7 +51,11 @@ void attachRimp($<HTMLVideoElement>("original"), { trustPolicy, envelopeUrl: "/t
 
 for (const id of ["clip-a", "clip-b", "clip-c"]) {
   const video = $<HTMLVideoElement>(id);
-  const start = () => void attachRimp(video, { trustPolicy, recover: { consent } }).ready.then((s) => report(id, s));
+  const start = () => {
+    const player = attachRimp(video, { trustPolicy, recover: { consent } });
+    // Reported twice: when hotspots are in place, and again once the timing has been narrowed.
+    void player.ready.then((s) => (report(id, s), player.refined)).then((s) => report(id, s));
+  };
   if (video.readyState >= 1) start();
   else video.addEventListener("loadedmetadata", start, { once: true });
 }

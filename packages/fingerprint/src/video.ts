@@ -241,7 +241,7 @@ const REST_WINDOW_MS = 250;
 export async function sampleAtRest(
   grabber: FrameGrabber,
   box: ContentBox | null,
-  options: { places?: number; want?: number; minQuality?: number } = {},
+  options: { places?: number; want?: number; minQuality?: number; enough?: (descriptors: readonly Descriptor[]) => boolean } = {},
 ): Promise<SampleResult> {
   const started = performance.now();
   const places = options.places ?? 24;
@@ -249,6 +249,7 @@ export async function sampleAtRest(
   const minQuality = options.minQuality ?? DEFAULT_MIN_QUALITY;
   const descriptors: Descriptor[] = [];
   let frames = 0;
+  let done = false;
   // One place at a time per decoder; the two reads of a pair share a decoder, since they are close in time.
   const look = async (i: number, lane: number) => {
     const base = Math.floor(((i + 0.5) * grabber.durationMs) / places);
@@ -261,6 +262,8 @@ export async function sampleAtRest(
       if (first.quality >= minQuality && hammingDistance(first.hash, later.hash) <= REST_BITS) {
         // Timed at the middle of the stretch seen to be still.
         descriptors.push({ hash: first.hash, quality: first.quality, timeMs: t + REST_WINDOW_MS / 2 });
+        // The caller may already have what it needs; every further place costs two reads.
+        if (options.enough?.([...descriptors].sort((a, b) => a.timeMs - b.timeMs))) done = true;
         return;
       }
     }
@@ -270,7 +273,7 @@ export async function sampleAtRest(
   let next = 0;
   await Promise.all(
     Array.from({ length: grabber.lanes }, async (_, lane) => {
-      while (next < order.length && descriptors.length < want) await look(order[next++]!, lane);
+      while (!done && next < order.length && descriptors.length < want) await look(order[next++]!, lane);
     }),
   );
   descriptors.sort((a, b) => a.timeMs - b.timeMs);

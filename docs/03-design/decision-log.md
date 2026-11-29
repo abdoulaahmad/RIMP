@@ -175,3 +175,12 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Date:** 2026-11-28. **Status:** accepted; chosen by the project owner after sprint 5.
 - **Decision:** the next sprint addresses recovery time and the timing margin. The studio moves to sprint 7 and the benchmark to sprints 8 and 9.
 - **Why:** sprint 5 measured 2 to 32 seconds to recover a real phone recording, against a target of 2. Recovery that slow cannot be demonstrated on real videos.
+
+## D23. The cheap recovery steps, then the studio; the decoder path waits for the benchmark
+
+- **Date:** 2026-11-29. **Status:** accepted; chosen by the project owner after sprint 6.
+- **Decision:** make the second look cheaper and narrow the offset with what the signed fingerprint already says, then build the studio. Decoding without a seek per frame is put off until benchmark data shows whether it is needed.
+- **Second look:** the player looks first where the candidate's verified fingerprint is at rest, at the offsets the first look best fits, and stops when the frames gathered are accepted. If that does not decide it, it looks through the whole video as before, also stopping when decided. The acceptance rule is untouched, so a wrong video gains nothing from being looked at in convenient places; this was checked on the 48 copies against every other recording.
+- **Fine alignment:** by bounding the offset at changes of scene and intersecting the bounds (specification section 12.5). No change to the fingerprint format. It needs two agreeing changes, runs after hotspots are shown, and can only narrow.
+- **Allowance of 100 ms** per bound, not 50: at 50, two copies at 15 frames per second sat exactly on the edge of their stated uncertainty.
+- **Found on the way:** the "true" offsets used since sprint 4 for trimmed copies were wrong by up to 278 ms, because these recordings have gaps between frames and a trimmed copy starts at the next frame. And browsers disagree about such a copy's timeline. Both are recorded in the sprint record.

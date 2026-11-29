@@ -16,7 +16,7 @@ import { parseFingerprint, summarizeFingerprint, type Descriptor } from "@rimp/f
 import { verifyEnvelope, type TrustPolicy } from "@rimp/trust";
 import type { Manifest } from "@rimp/spec";
 import type { SkippedInteraction } from "@rimp/core";
-import { estimateOffset, type AlignFailure, type AlignOptions } from "./align.ts";
+import { estimateOffset, rankOffsets, type AlignFailure, type AlignOptions } from "./align.ts";
 import { createRegistryClient, type RegistryClient } from "./client.ts";
 
 export type RecoveryFailure =
@@ -47,9 +47,21 @@ export type RecoveryResult =
       /** Frames compared in the look that decided it, and which look that was. */
       samples: number;
       look: "first" | "second";
+      /** The publisher's signed fingerprint, verified. For narrowing the offset afterwards. */
+      reference: Descriptor[];
       candidates: CandidateReport[];
     }
   | { ok: false; reason: RecoveryFailure; candidates: CandidateReport[] };
+
+/** What a second look is given to steer it. All of it comes from a fingerprint already verified. */
+export interface SecondLookGuide {
+  /** The candidate's signed fingerprint. */
+  reference: readonly Descriptor[];
+  /** Where the first look suggests the received video sits, best first. */
+  offsets: number[];
+  /** True once the frames gathered so far are accepted; the look can stop there. */
+  decided: (samples: readonly Pick<Descriptor, "hash" | "timeMs">[]) => boolean;
+}
 
 export interface RecoverOptions {
   fetch?: typeof fetch;
@@ -63,10 +75,10 @@ export interface RecoverOptions {
   /**
    * A second set of frames, taken more carefully (frames at rest), for when a
    * verified candidate's fingerprint does not match enough of the first set.
-   * Called at most once. Nothing more is sent to any registry: the second set
-   * is compared only with fingerprints already fetched and verified.
+   * Called at most once per candidate. Nothing more is sent to any registry:
+   * the second set is compared only with the fingerprint already verified.
    */
-  secondLook?: () => Promise<readonly Pick<Descriptor, "hash" | "timeMs">[]>;
+  secondLook?: (guide: SecondLookGuide) => Promise<readonly Pick<Descriptor, "hash" | "timeMs">[]>;
 }
 
 export async function recover(
@@ -86,7 +98,6 @@ export async function recover(
   if (registries.size === 0) return fail("no_registry");
 
   const accepted: Extract<RecoveryResult, { ok: true }>[] = [];
-  let second: Promise<readonly Pick<Descriptor, "hash" | "timeMs">[]> | undefined;
   let asked = 0;
   let offered = 0;
 
@@ -145,8 +156,13 @@ export async function recover(
         let compared = samples.length;
         if (!aligned.ok && aligned.reason !== "no_match" && options.secondLook) {
           // Some frames matched this signed fingerprint, not enough to be sure. Look again, more carefully.
-          second ??= options.secondLook().catch(() => []);
-          const again = await second;
+          const again = await options
+            .secondLook({
+              reference: records,
+              offsets: rankOffsets(samples, records, 2, 1000, options.align).map((o) => o.offsetMs),
+              decided: (s) => estimateOffset(s, records, options.align).ok,
+            })
+            .catch(() => []);
           const retry = estimateOffset(again, records, options.align);
           if (retry.ok) {
             aligned = retry;
@@ -169,6 +185,7 @@ export async function recover(
           support: aligned.support,
           samples: compared,
           look,
+          reference: records,
           candidates: reports,
         });
       } catch {

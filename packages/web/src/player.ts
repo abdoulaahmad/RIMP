@@ -29,8 +29,8 @@ import {
   type RevisionStore,
   type TrustPolicy,
 } from "@rimp/trust";
-import { openFramePool, sampleAtRest, sampleVideo, scanVideo, unseenSpans, type ContentBox } from "@rimp/fingerprint";
-import { createRegistryClient, recover, registryUpdateSource, type AlignOptions } from "@rimp/recovery";
+import { describeFrame, openFramePool, sampleAtRest, sampleVideo, scanVideo, unseenSpans, type ContentBox, type FrameGrabber } from "@rimp/fingerprint";
+import { createRegistryClient, lookAtRest, recover, refineOffset, registryUpdateSource, type AlignOptions, type FrameReader } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
 import { ensureStyles } from "./styles.ts";
@@ -97,6 +97,12 @@ export interface RecoverSettings {
   method?: "scan" | "seek";
   /** Hidden decoders used by "seek". Default 3. */
   decoders?: number;
+  /**
+   * After hotspots are shown, narrow the offset by finding scene changes in
+   * the received video, so hotspots are withheld for less time around their
+   * boundaries. Default true; applies to "seek".
+   */
+  refine?: boolean;
   align?: Partial<AlignOptions>;
 }
 
@@ -115,6 +121,10 @@ export interface RecoveredPlacement {
   method: "scan" | "seek";
   /** Time spent sampling frames, and in total, in milliseconds. */
   timing: { sampleMs: number; totalMs: number };
+  /** Frames read by the second look, when there was one. */
+  secondLookReads?: number;
+  /** Present once the offset has been narrowed after acceptance. */
+  refined?: { changes: number; reads: number; fromOffsetMs: number; fromUncertaintyMs: number; ms: number };
 }
 
 export type RimpStatus =
@@ -124,6 +134,11 @@ export type RimpStatus =
 export interface RimpPlayer {
   /** Settles once the manifest has been loaded or given up on. Never rejects. */
   ready: Promise<RimpStatus>;
+  /**
+   * Settles after `ready`, once any narrowing of a recovered offset has been
+   * tried. The same status as `ready` when there was nothing to narrow.
+   */
+  refined: Promise<RimpStatus>;
   /** Remove everything this player added. */
   destroy(): void;
 }
@@ -136,7 +151,17 @@ interface Picture {
 }
 
 type Loaded =
-  | { ok: true; manifest: Manifest; skipped: SkippedInteraction[]; signed: boolean; allowedDomains: string[]; recovered?: RecoveredPlacement; picture?: Picture }
+  | {
+      ok: true;
+      manifest: Manifest;
+      skipped: SkippedInteraction[];
+      signed: boolean;
+      allowedDomains: string[];
+      recovered?: RecoveredPlacement;
+      picture?: Picture;
+      /** Narrows the recovered offset; must be called or abandoned, since it holds decoders open. */
+      refine?: { run: () => Promise<RecoveredPlacement | null>; abandon: () => void };
+    }
   | { ok: false; reason: string };
 
 const UPDATE_TIMEOUT_MS = 3000;
@@ -261,6 +286,9 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
   let picture: Picture;
   let sampleMs = 0;
   let method: "scan" | "seek" = settings.method ?? "seek";
+  let grabber: FrameGrabber | undefined;
+  let read: FrameReader | undefined;
+  let secondLookReads = 0;
 
   let scanned;
   if (method === "scan") {
@@ -288,48 +316,103 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
     picture = { box: scanned.box, frameWidth: scanned.width, frameHeight: scanned.height };
   } else {
     // One frame per seek, from hidden elements; the one the viewer watches is not touched.
-    const grabber = await openFramePool(src, video.ownerDocument, settings.decoders ?? 3);
+    grabber = await openFramePool(src, video.ownerDocument, settings.decoders ?? 3);
+    const pool = grabber;
     try {
-      const sampled = await sampleVideo(grabber, settings.samples ?? 12);
+      const sampled = await sampleVideo(pool, settings.samples ?? 12);
       sampleMs = performance.now() - started;
       const box = sampled.box;
-      picture = { box, frameWidth: grabber.width, frameHeight: grabber.height };
+      read = async (timeMs, lane) => {
+        try {
+          return describeFrame(await pool.grab(timeMs, lane), box);
+        } catch {
+          return null;
+        }
+      };
+      const reader = read;
+      picture = { box, frameWidth: pool.width, frameHeight: pool.height };
       result = await recover(sampled.descriptors, policy, {
         ...shared,
-        secondLook: async () => {
+        secondLook: async (guide) => {
           const t = performance.now();
-          const rest = await sampleAtRest(grabber, box);
+          // First where the signed fingerprint says the picture is still, stopping once the match is decided.
+          const guided = await lookAtRest(reader, guide.reference, guide.offsets, { durationMs: pool.durationMs, lanes: pool.lanes, enough: guide.decided });
+          secondLookReads += guided.reads;
+          let frames: { hash: Uint8Array; timeMs: number }[] = guided.samples;
+          if (!guide.decided(frames)) {
+            // Not decided that way: look all through the video, as before.
+            const found = frames;
+            const merged = (more: readonly { hash: Uint8Array; timeMs: number }[]) =>
+              [...found, ...more.filter((d) => found.every((f) => Math.abs(f.timeMs - d.timeMs) >= 200))].sort((x, y) => x.timeMs - y.timeMs);
+            const rest = await sampleAtRest(pool, box, { enough: (more) => guide.decided(merged(more)) });
+            secondLookReads += rest.timing.frames;
+            frames = merged(rest.descriptors);
+          }
           sampleMs += performance.now() - t;
-          return rest.descriptors;
+          return frames;
         },
       });
-    } finally {
-      grabber.close();
+    } catch (e) {
+      pool.close();
+      throw e;
     }
   }
-  if (!result.ok) return { ok: false, reason: REASONS[result.reason] ?? result.reason };
+  if (!result.ok) {
+    grabber?.close();
+    return { ok: false, reason: REASONS[result.reason] ?? result.reason };
+  }
 
   const store = options.revisions ?? indexedDbRevisionStore();
   if (!(await acceptRevision(store, revisionKey(result.manifest.publisher, result.manifest.mediaId), result.manifest.revision))) {
+    grabber?.close();
     return { ok: false, reason: "a newer revision of this manifest has already been accepted" };
   }
+  const recovered: RecoveredPlacement = {
+    registry: result.registry,
+    offsetMs: result.offsetMs,
+    uncertaintyMs: result.uncertaintyMs,
+    support: result.support,
+    samples: result.samples,
+    look: result.look,
+    method,
+    timing: { sampleMs, totalMs: performance.now() - started },
+    ...(result.look === "second" ? { secondLookReads } : {}),
+  };
+  let refine: Extract<Loaded, { ok: true }>["refine"];
+  if (grabber && read && settings.refine !== false) {
+    const pool = grabber;
+    const reader = read;
+    const reference = result.reference;
+    refine = {
+      abandon: () => pool.close(),
+      run: async () => {
+        const t = performance.now();
+        try {
+          const fine = await refineOffset(reader, reference, recovered, { durationMs: pool.durationMs, lanes: pool.lanes });
+          if (!fine) return null;
+          return {
+            ...recovered,
+            offsetMs: fine.offsetMs,
+            uncertaintyMs: fine.uncertaintyMs,
+            refined: { changes: fine.changes, reads: fine.reads, fromOffsetMs: recovered.offsetMs, fromUncertaintyMs: recovered.uncertaintyMs, ms: performance.now() - t },
+          };
+        } catch {
+          return null;
+        } finally {
+          pool.close();
+        }
+      },
+    };
+  } else grabber?.close();
   return {
     ok: true,
     manifest: result.manifest,
     skipped: result.skipped,
     signed: true,
     allowedDomains: policy.allowedDomains,
-    recovered: {
-      registry: result.registry,
-      offsetMs: result.offsetMs,
-      uncertaintyMs: result.uncertaintyMs,
-      support: result.support,
-      samples: result.samples,
-      look: result.look,
-      method,
-      timing: { sampleMs, totalMs: performance.now() - started },
-    },
+    recovered,
     picture,
+    ...(refine ? { refine } : {}),
   };
 }
 
@@ -356,15 +439,14 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     for (const fn of cleanup.splice(0)) fn();
   };
 
-  const start = (loaded: Extract<Loaded, { ok: true }>): void => {
+  const start = (loaded: Extract<Loaded, { ok: true }>): ((placement: RecoveredPlacement) => void) => {
     const { manifest, picture } = loaded;
     const policy = createActionPolicy({ allowedDomains: loaded.allowedDomains });
-    const offsetMs = loaded.recovered?.offsetMs ?? 0;
-    const uncertaintyMs = loaded.recovered?.uncertaintyMs ?? 0;
+    let offsetMs = loaded.recovered?.offsetMs ?? 0;
     // A recovered offset is only known to within its uncertainty. Each hotspot's
     // interval is shortened by that much at both ends, so a hotspot is never
     // shown over a moment it does not belong to. One that shrinks to nothing is dropped.
-    const scheduled: Manifest =
+    const shortened = (uncertaintyMs: number): Manifest =>
       uncertaintyMs === 0
         ? manifest
         : {
@@ -373,6 +455,7 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
               .map((i) => ({ ...i, start: Math.ceil(i.start + uncertaintyMs), end: Math.floor(i.end - uncertaintyMs) }))
               .filter((i) => i.start < i.end),
           };
+    let scheduled = shortened(loaded.recovered?.uncertaintyMs ?? 0);
     const parent = video.parentElement;
     if (!parent || !view) throw new Error("the video element is not in a document");
     ensureStyles(doc);
@@ -527,27 +610,44 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
 
     layout();
     render();
+    // A narrowed offset replaces the first one, and what is shown is worked out again.
+    return (placement) => {
+      offsetMs = placement.offsetMs;
+      scheduled = shortened(placement.uncertaintyMs);
+      shown = "\u0000";
+      render();
+    };
   };
 
+  let pending: (() => Promise<RimpStatus>) | undefined;
   const ready = (async (): Promise<RimpStatus> => {
     try {
       const result = await load(options, video);
-      if (destroyed) return { state: "inactive", reason: "the player was removed" };
       if (!result.ok) return { state: "inactive", reason: result.reason };
-      if (isExpired(result.manifest, now())) return { state: "inactive", reason: "the manifest has expired" };
-      start(result);
-      return {
-        state: "active",
-        manifest: result.manifest,
-        skipped: result.skipped,
-        signed: result.signed,
-        ...(result.recovered ? { recovered: result.recovered } : {}),
-      };
+      if (destroyed || isExpired(result.manifest, now())) {
+        result.refine?.abandon();
+        return { state: "inactive", reason: destroyed ? "the player was removed" : "the manifest has expired" };
+      }
+      const retime = start(result);
+      const active = { state: "active" as const, manifest: result.manifest, skipped: result.skipped, signed: result.signed };
+      const first: RimpStatus = { ...active, ...(result.recovered ? { recovered: result.recovered } : {}) };
+      const refine = result.refine;
+      if (refine) {
+        pending = async () => {
+          const placement = await refine.run();
+          if (!placement || destroyed) return first;
+          retime(placement);
+          return { ...active, recovered: placement };
+        };
+      }
+      return first;
     } catch (e) {
       destroy();
       return { state: "inactive", reason: e instanceof Error ? e.message : "the manifest could not be loaded" };
     }
   })();
 
-  return { ready, destroy };
+  // Narrowing starts only after hotspots are in place, so it never delays them.
+  const refined = ready.then((status) => (pending ? pending().catch(() => status) : status));
+  return { ready, refined, destroy };
 }
