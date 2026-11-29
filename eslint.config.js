@@ -6,7 +6,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["tools/**/*.mjs"],
+    files: ["tools/**/*.mjs", "services/**/*.mjs"],
     languageOptions: { globals: { console: "readonly", URL: "readonly", Buffer: "readonly", crypto: "readonly", process: "readonly", performance: "readonly", fetch: "readonly" } },
   },
 );
