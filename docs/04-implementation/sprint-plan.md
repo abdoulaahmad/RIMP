@@ -272,3 +272,18 @@ The project owner supplied Neon's setup steps for project `calm-frog-91798778`. 
 - **Safety:** scripts use Neon only when `REGISTRY_DB=neon` is set, and the test helper refuses to run against a branch named `production`.
 - **Side effect:** `neon init -y` installed Neon's plugin and skills into Claude Code, Claude Desktop, VS Code and other coding tools on this machine, beyond this repository.
 - **Left on the `dev` branch:** the registry tables, the demo publisher, and the trailer with its one revision revoked. The branch expires on 2026-12-05.
+
+### Sprint 3, part B, Vercel half (2026-11-28): prepared, not deployed
+
+| Item | Result |
+| --- | --- |
+| Vercel's current conventions checked against its documentation | Done. Functions live in `api/`; the handler is `export default { fetch }`; rewrites send `/v1/...` to one function; a new project's first deployment is always a production deployment; request bodies are limited to 4.5 MB |
+| Registry entry point and bundling | Done. `services/registry/src/vercel.ts`, `api/index.mjs`, `scripts/build.mjs`, `vercel.json`. The registry and its workspace packages are bundled into one file, so Vercel compiles nothing from the monorepo |
+| Vercel project `rimp-registry` | Created and linked to `services/registry`. Automatic deployments from Git were disconnected for now, because the project's root directory is not yet set for them |
+| Environment variables | `DATABASE_URL` and `RATE_SALT` set for production (Neon `production`) and preview (Neon `dev`) |
+| Neon `production` | The registry's empty tables were created. No publishers or media |
+| Neon `dev` | Emptied of the earlier proof's data. One leftover test schema remains from a dropped connection |
+| Local Vercel build | Succeeds: one function, one static page, the rewrite in place |
+| Deployment | Not done. Awaiting the project owner's explicit go-ahead |
+| Full registry test run on Neon | 59 of 59 pass in a clean rerun |
+| Demo site project | Not started |
