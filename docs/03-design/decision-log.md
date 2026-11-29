@@ -151,3 +151,12 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Rate limiting:** fixed-window counters in a Postgres table, keyed by a salted hash of the client address.
 - **Vercel:** two projects, one for the demo site and one for the registry.
 - **Limits:** 32 descriptors per resolve request; 5 candidates and 64 anchors each per response; fingerprint block up to 1 MB; 60 resolve requests and 10 registrations a minute per client.
+
+## D20. Sprint 4 planning decisions
+
+- **Date:** 2026-11-28. **Status:** accepted; approved by the project owner.
+- **Offset:** decided in the player against the whole signed fingerprint. A registry's anchors only select candidates.
+- **Position mapping** for resized and padded copies is built in sprint 4, not sprint 5, so a recovered manifest is never shown in the wrong place.
+- **Recovery is opt-in:** a host must enable it; a trust policy alone does not make the player contact a registry about a video.
+- **Demo data** (the placeholder publisher `example.org` and the trailer) goes on the production registry so the public demo can use it.
+- **Acceptance rule, starting values:** at least 6 matching samples and 60% of usable samples; a rival has at most half the winner's support; nearby offsets count as uncertainty and shorten hotspots; uncertainty over 1 second is refused. To be calibrated in sprint 7.

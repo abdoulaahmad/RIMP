@@ -4,7 +4,7 @@ Purpose: divide the remaining milestones into sprints, say what each sprint comm
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved; sprint 3 backlog (section 7) approved on 2026-11-28 | 1.2 | 2026-11-28 |
+| Approved; sprint 4 backlog (section 8) approved on 2026-11-28 | 1.4 | 2026-11-28 |
 
 The [development plan](development-plan.md) says what is built and in what order. This document says when, and in what slices. Requirement IDs refer to the [SRS](../02-requirements/srs.md); test IDs to the [test plan](../05-testing/test-plan.md).
 
@@ -317,3 +317,57 @@ Sprint 3 is complete and awaits the project owner's review. Open items carried f
 - The production registry holds no publishers. The demo publisher and trailer are on `dev` only.
 - GitHub CI has still never run, because of the account's billing lock.
 - Search time has only been seen with 48 descriptors stored.
+
+## 8. Sprint 4 backlog: Recovery, part 1 (M5)
+
+**Status:** approved by the project owner on 2026-11-28, with the recommendations below (decision D20). In progress.
+
+**Goal:** given only a stripped copy of a video, the player finds the manifest through a registry, proves it belongs to that video and to a trusted publisher, and shows the hotspots at the right time and place. If it cannot prove that, the video plays as usual.
+
+**Demonstration at review:** on the demo site, two players side by side. One is given the trailer and its signed manifest, as today. The other is given only a copy that has been trimmed, shrunk and re-encoded, with no manifest. Pausing either shows the same hotspots over the same buttons. A third player given an unrelated video shows none. The same is shown for a copy padded with black bars.
+
+### Backlog
+
+| ID | Item | Requirements | Accepted when | Priority |
+| --- | --- | --- | --- | --- |
+| S4-1 | Recovery procedure in `recovery`: sample, resolve, fetch, verify, align, as one function with a typed result that says why it stopped | FR-20 to FR-22, FR-24 | Each step and each way of failing has a unit test with the registry replaced by a stand-in | Must |
+| S4-2 | Ask only the registries the trust policy lists, send only descriptors, and drop candidates from publishers that are not pinned before any further work | FR-9, FR-20, NFR-6 | A test records every request made and finds no other address and no frame data (ST-10) | Must |
+| S4-3 | Fetch the candidate's envelope and fingerprint; verify the signature against a pinned key; require the fingerprint summary; check the block's digest and record count | FR-22 | A forged envelope, a swapped fingerprint block and an envelope without a summary are each refused | Must |
+| S4-4 | Estimate the time offset by comparing the player's samples with the whole signed fingerprint, and accept only a clear winner | FR-21 | The copy trimmed by 3.3 s is placed within one grid step (500 ms); a video whose offsets are ambiguous beyond that is refused | Must |
+| S4-5 | Confirm the received video against the signed fingerprint at the chosen offset before activating | FR-22 | A registry that pairs a genuine envelope with a different video is defeated: nothing activates (ST-2) | Must |
+| S4-6 | Map time: a hotspot is active when the received time plus the offset falls in its interval, with each interval shortened at both ends by the offset's uncertainty | FR-4, FR-21, NFR-4 | On the trimmed copy, hotspots never show outside their true interval; the measured boundary error is reported | Must |
+| S4-7 | Map position through the received video's content box, so resized and padded copies place hotspots over the right buttons | FR-23, NFR-5 | Overlap between the drawn button and the hotspot is 0.85 or more on the shrunken and padded copies (TC-12) | Must |
+| S4-8 | Wire recovery into the player: used when the host supplies no manifest and has enabled recovery; revision memory, expiry and the update check apply as for any manifest | FR-12, FR-13, FR-20 | Browser tests for the demonstration above, in three engines (TC-10) | Must |
+| S4-9 | Every failure ends in ordinary playback, with at most a neutral notice | FR-1, FR-24 | Tests for: unknown video, ambiguous match, registry unreachable or slow, forged or expired or revoked manifest, video whose pixels cannot be read | Must |
+| S4-10 | Consent: the host is asked once per registry before the first lookup, with a plain statement of what is sent; the answer is remembered | FR-26 | No request is made before consent; declining ends in ordinary playback | Should |
+| S4-11 | Measure recovery time from first decoded frame to hotspots ready, on the trailer copies in three engines and on one real phone recording locally | NFR-3, risk R12 | Figures recorded; decision D13 (sampling by seeking a hidden video element) confirmed or changed | Must |
+| S4-12 | Fewer database round trips per registry request, found in sprint 3 | NFR-3 | Queries per resolve request reduced and counted in a test | Should |
+| S4-13 | Demo site: the side-by-side page, using the deployed registry | | The demonstration works at the public address | Must |
+| S4-14 | Specification section 12, first part; architecture updated | NFR-11 | Documents match the code | Must |
+| S4-15 | Carried items: tidy the rewrite pattern; replace the Preview database before it expires on 2026-12-05 | | Build prints no warning; Preview points at a branch that does not expire in a week | Should |
+
+### Points to settle at planning
+
+1. **Where the offset is decided.** Recommendation: in the player, against the whole signed fingerprint, which it must download anyway. The registry's anchors are then used only to choose candidates. Sprint 3 showed why: for a video of still scenes the registry returns several neighbouring offsets with equal support, and its answer is unsigned in any case.
+2. **Position mapping moves into this sprint.** The plan had it in sprint 5. Recommendation: do it now (S4-7), because without it a padded copy would recover and then show its hotspots in the wrong place, which is worse than showing none.
+3. **Recovery is off unless the host turns it on.** Recommendation: a host must enable recovery explicitly, and may supply a consent prompt (S4-10). A player given only a trust policy does not contact a registry about a video by itself. This is the cautious reading of the privacy requirement.
+4. **Demo data on the production registry.** The public demo needs a registry anyone can reach, and previews are behind a login. Recommendation: add the demo publisher (`example.org`, still a placeholder) and the trailer to the production registry, with a properly issued token.
+5. **Acceptance rule, proposed starting values** (not calibrated; calibration is sprint 7):
+   - a candidate needs at least 6 samples matching at the winning offset, and at least 60% of the usable samples;
+   - any rival, meaning another video or an offset more than one grid step away, may have at most half the winner's support;
+   - offsets within one grid step of the winner count as uncertainty, not as rivals, and shorten the hotspots' intervals;
+   - if the uncertainty is wider than 1 second, the match is refused.
+6. **What waits for sprint 5.** Fine alignment at scene changes to bring boundary error under 250 ms; preferring frames at rest; the on-device cache; the fullscreen limitation.
+
+### Risks to this sprint
+
+| Risk | Response |
+| --- | --- |
+| Still scenes leave the offset uncertain by a grid step or more, so short hotspots vanish once their intervals are shortened | Report how much of each hotspot's interval survives on the trailer copies; fine alignment in sprint 5 is the fix |
+| Seeking in a long recording with sparse keyframes is too slow for the 2-second target | S4-11 measures it on a real recording; the fallback is a decoder path without seeks |
+| The proposed thresholds reject good matches or accept bad ones | They are starting values; every refusal is reported with its numbers so they can be tuned in sprint 7 |
+| A browser cannot read the video's pixels because the file is served without cross-origin headers | Recovery fails closed (S4-9); the demo serves its own media with the headers |
+
+### Out of scope for this sprint
+
+Fine alignment, frame selection at rest, the cache, cropped or sped-up video, and calibration against a corpus.
