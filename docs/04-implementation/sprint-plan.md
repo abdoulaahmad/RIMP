@@ -514,3 +514,20 @@ The target was 40. The five copies still refused are four of one recording (`You
 - **A fault in the measurement tool, found and fixed.** Its reference frames were taken with FFmpeg's default rounding, which returns a frame up to a quarter second after each sampling instant. This made sprint 4's figures on real recordings worse than the method deserved, and made the demo trailer's fingerprint slightly late. The trailer was fingerprinted again under a new media ID and registered on the production registry; the earlier one was revoked. Fingerprints made in the browser were never affected.
 - **Tests:** 367 unit tests; in the last full run, 115 of 117 browser tests passed across three engines, the two failures being the S5-8 case in Firefox and WebKit described above, now skipped there.
 - **Carried forward:** fine alignment; the faster decoder path; the cache; fullscreen; the Preview database; desktop recordings with long still screens, which remain untested.
+
+## 10. Sprint 6 backlog: Recovery speed and fine alignment (M5)
+
+**Status:** scope chosen by the project owner on 2026-11-28 ("speed and fine alignment first"); the items below are the engineer's breakdown of that scope and were not separately approved. The authoring studio moves to sprint 7, and the benchmark to sprints 8 and 9 (decision D22).
+
+**Goal:** recovery on a real phone recording takes seconds, not tens of seconds, and hotspots are withheld for less time around each boundary, with no loss of safety.
+
+**Diagnosis from sprint 5:** a frame read costs about 160 ms in Chrome even on a 286 by 642 copy, so the cost is the seek, not the picture size. Reading frames one seek at a time is the wrong shape.
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S6-1 | Read frames while a hidden copy of the video plays through quickly, in a few short stretches spread across it, with no seek per frame | Recovery time on the two real recordings reported per engine, against sprint 5's figures | Must |
+| S6-2 | One pass serves both looks: every frame read is kept, and frames at rest are known from their neighbours, so the second look reads nothing more | The second look adds no frame reads | Must |
+| S6-3 | Fall back to the sprint 5 method where a browser cannot report frames as they play | Tests pass with the new method disabled | Must |
+| S6-4 | Tighter timing: use the larger number of frames to narrow the offset, and set the stated uncertainty from measured errors on the 48 copies | Every accepted copy's offset is within its stated uncertainty; the uncertainty and the gap around a cut are reported against sprint 5's 550 ms | Must |
+| S6-5 | Acceptance must not fall: the 48-copy measurement repeated with the new sampling | At least 43 accepted, no wrong accept | Must |
+| S6-6 | Preview database that does not expire weekly | Preview points at it | Should |

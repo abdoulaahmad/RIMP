@@ -169,3 +169,9 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Second look:** after a first estimate, the player reads frames at the instants the reference was sampled and decides on those, accepting roughly twice the frame reads.
 - **Target:** at least 40 of the 48 spike copies accepted with no wrong accept. A target, not a promise.
 - **Thresholds** stay uncalibrated until sprint 7.
+
+## D22. Recovery speed and fine alignment come before the studio
+
+- **Date:** 2026-11-28. **Status:** accepted; chosen by the project owner after sprint 5.
+- **Decision:** the next sprint addresses recovery time and the timing margin. The studio moves to sprint 7 and the benchmark to sprints 8 and 9.
+- **Why:** sprint 5 measured 2 to 32 seconds to recover a real phone recording, against a target of 2. Recovery that slow cannot be demonstrated on real videos.
