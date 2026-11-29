@@ -287,3 +287,15 @@ The project owner supplied Neon's setup steps for project `calm-frog-91798778`. 
 | Deployment | Not done. Awaiting the project owner's explicit go-ahead |
 | Full registry test run on Neon | 59 of 59 pass in a clean rerun |
 | Demo site project | Not started |
+
+### Sprint 3, part B, deployment (2026-11-28)
+
+| Item | Result |
+| --- | --- |
+| S3-12 Registry deployed | Production: done, on the project owner's instruction, at https://rimp-registry.vercel.app, backed by Neon `production` with empty tables. Preview: deployed against Neon `dev`, but it sits behind Vercel's login, so the registration and resolve demonstration has not been run on it |
+| Checks on production | The interface answers from the database: unknown publisher and unknown media get 404, resolve returns no candidates, registration without a token gets 401, the wrong method gets 405, and the cross-origin preflight carries the right headers |
+| S3-13 Timing | From this machine, 0.6 to 1.0 seconds per request, which includes the distance to the United States. Not measured from inside the region |
+| S3-14 Deployment plan | Written with the real project names, settings and commands |
+| Demo site | Vercel project `rimp-demo` created and builds locally. Not deployed |
+
+- **Still open:** the demonstration on a deployed registry (blocked by preview protection); the demo site's deployment; reconnecting GitHub deployments; the Preview database's expiry on 2026-12-05.

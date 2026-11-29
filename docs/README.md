@@ -13,7 +13,7 @@ Last updated: 2026-11-28
 | 3 | Design | Decide how it is built | [Architecture](03-design/architecture.md), [Data model](03-design/data-model.md), [API specification](03-design/api-spec.md), [Security design](03-design/security-design.md), [Decision log](03-design/decision-log.md), [Design review record](03-design/design-review-2026-11-28.md), [Spike report](03-design/spike-report-2026-11-28.md) | Approved 2026-11-28 |
 | 4 | Implementation | Build it, milestone by milestone | [Development plan](04-implementation/development-plan.md), [Sprint plan](04-implementation/sprint-plan.md) | M1 to M3 built; M4 built locally, not deployed; sprints 1 to 3A awaiting review |
 | 5 | Testing | Show the requirements are met | [Test plan](05-testing/test-plan.md) | Plan drafted; M1 tests automated |
-| 6 | Deployment | Release it | [Deployment plan](06-deployment/deployment-plan.md) | Plan drafted; nothing deployed |
+| 6 | Deployment | Release it | [Deployment plan](06-deployment/deployment-plan.md) | Registry deployed to production (empty); demo site not deployed |
 | 7 | Maintenance | Keep it running | Runbook and support notes | To be written before the first public release |
 
 ## Review gates
