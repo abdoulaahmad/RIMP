@@ -15,13 +15,13 @@ const projects = {
 export default defineConfig({
   testDir: "e2e",
   reporter: "list",
-  use: { baseURL: "http://localhost:5173", viewport: { width: 1000, height: 900 } },
+  use: { baseURL: "http://localhost:5183", viewport: { width: 1000, height: 900 } },
   projects: browsers.map((b) => projects[b as keyof typeof projects]),
   // The development server is used so that the test harness page in e2e/ is served too.
   webServer: [
     {
-      command: "npm run dev -- --port 5173 --strictPort",
-      url: "http://localhost:5173",
+      command: "npm run dev -- --port 5183 --strictPort --bypass-lock",
+      url: "http://localhost:5183",
       reuseExistingServer: !process.env.CI,
       // The tests have a registry of their own, on a port a developer's own local registry does not use.
       env: { VITE_REGISTRY: "http://localhost:8797" },

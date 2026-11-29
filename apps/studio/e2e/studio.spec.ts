@@ -66,7 +66,7 @@ test("opening a video sends it nowhere, and the page asks for nothing but its ow
   await t(page, "play").click();
   await page.waitForTimeout(500);
   await t(page, "play").click();
-  const outside = seen.filter((r) => !r.url.startsWith("http://localhost:5174/") && !r.url.startsWith("blob:") && !r.url.startsWith("data:"));
+  const outside = seen.filter((r) => !r.url.startsWith("http://localhost:5184/") && !r.url.startsWith("blob:") && !r.url.startsWith("data:"));
   expect(outside).toEqual([]);
   expect(seen.filter((r) => r.method !== "GET")).toEqual([]);
 });
@@ -207,7 +207,7 @@ test("the trailer is authored, previewed, signed and registered in the studio, t
   await t(page, "register").click();
   await expect(t(page, "registered")).toContainText("Registered revision 1");
   expect(seen.some((r) => r.url.includes(secret) || r.body.includes(secret))).toBe(false);
-  const outside = seen.filter((r) => !r.url.startsWith("http://localhost:5174/") && !r.url.startsWith("blob:") && !r.url.startsWith("data:"));
+  const outside = seen.filter((r) => !r.url.startsWith("http://localhost:5184/") && !r.url.startsWith("blob:") && !r.url.startsWith("data:"));
   // One request left the page, apart from the browser's permission check for it.
   expect(outside.filter((r) => r.method !== "OPTIONS").map((r) => `${r.method} ${r.url}`)).toEqual([`POST ${REGISTRY}/v1/media`]);
   // It carried the envelope and the fingerprint, and nothing the size of a video.
@@ -236,7 +236,7 @@ test("the trailer is authored, previewed, signed and registered in the studio, t
 
   // A viewer's player, on another site, given a stripped, trimmed, shrunken copy.
   const viewer = await context.newPage();
-  await viewer.goto("http://localhost:5173/e2e/harness.html");
+  await viewer.goto("http://localhost:5183/e2e/harness.html");
   await viewer.locator("body[data-ready]").waitFor();
   type Harness = { recoverInto(s: string, r: string, k: string): Promise<{ status: { state: string; reason?: string; manifest?: { mediaId: string } } }> };
   const { status } = await viewer.evaluate(([s, r, k]) => (window as unknown as Harness).recoverInto(s, r, k), ["/e2e/assets/trailer-trimmed-small.mp4", REGISTRY, publicKey] as const);

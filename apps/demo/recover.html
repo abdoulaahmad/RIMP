@@ -68,6 +68,16 @@
           <div><video id="clip-c" src="/copies/clip-c.mp4" controls playsinline preload="metadata"></video></div>
           <p class="status" id="clip-c-status" role="status">Waiting…</p>
         </div>
+        <div class="card">
+          <h2>5. A video of your own</h2>
+          <p>
+            Choose a video file from your device. It is not uploaded: the page looks at it here and asks the registry
+            only whether it recognises a few fingerprints. If its publisher is one this page trusts, its buttons appear.
+          </p>
+          <p><input id="own-file" type="file" accept="video/*" aria-label="Choose a video file" /></p>
+          <div><video id="own" controls playsinline preload="metadata" hidden></video></div>
+          <p class="status" id="own-status" role="status">No file chosen.</p>
+        </div>
       </div>
     </main>
     <script type="module" src="/src/recover.ts"></script>

@@ -32,7 +32,7 @@ import {
 import { describeFrame, openFramePool, sampleAtRest, sampleVideo, scanVideo, unseenSpans, type ContentBox, type FrameGrabber } from "@rimp/fingerprint";
 import { createRegistryClient, lookAtRest, recover, refineOffset, registryUpdateSource, type AlignOptions, type FrameReader } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
-import { contentRect } from "./geometry.ts";
+import { contentRect, referenceFrameBox } from "./geometry.ts";
 import { ensureStyles } from "./styles.ts";
 
 /** What a registry reports about a manifest the player already holds (FR-13). */
@@ -411,7 +411,8 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
     signed: true,
     allowedDomains: policy.allowedDomains,
     recovered,
-    picture,
+    // Regions are fractions of the reference frame, which is not always the visible picture.
+    picture: { ...picture, box: referenceFrameBox(picture.frameWidth, picture.frameHeight, picture.box, result.manifest.reference.width, result.manifest.reference.height) },
     ...(refine ? { refine } : {}),
   };
 }

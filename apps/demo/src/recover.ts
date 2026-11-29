@@ -1,4 +1,4 @@
-import { attachRimp, type RimpStatus } from "@rimp/web";
+import { attachRimp, type RimpPlayer, type RimpStatus } from "@rimp/web";
 import pinned from "./trust-policy.json";
 
 // The registry is part of the host's trust policy: this page decides which one may be asked.
@@ -36,6 +36,12 @@ function consent(asked: string): Promise<boolean> {
     $("consent-registry").textContent = new URL(asked).host;
     const box = $("consent");
     box.hidden = false;
+    // The question sits at the top of the page; whoever triggered it may be looking further down.
+    box.scrollIntoView({ block: "center" });
+    $("consent-yes").focus();
+    for (const status of document.querySelectorAll<HTMLElement>(".status")) {
+      if (/^(Waiting|Looking)/.test(status.textContent ?? "")) status.textContent = "Waiting for your answer to the question at the top of the page.";
+    }
     const settle = (ok: boolean) => {
       sessionStorage.setItem("rimp-demo-consent", ok ? "yes" : "no");
       box.hidden = true;
@@ -46,6 +52,31 @@ function consent(asked: string): Promise<boolean> {
   });
   return answer;
 }
+
+// A file of the visitor's own. It stays on their device; only fingerprints are sent, and only after consent.
+let own: { player: RimpPlayer; url: string } | undefined;
+$<HTMLInputElement>("own-file").addEventListener("change", (event) => {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  own?.player.destroy();
+  if (own) URL.revokeObjectURL(own.url);
+  const video = $<HTMLVideoElement>("own");
+  const url = URL.createObjectURL(file);
+  $("own-status").textContent = "Looking at the video…";
+  delete $("own-status").dataset.state;
+  video.hidden = false;
+  video.addEventListener(
+    "loadedmetadata",
+    () => {
+      const player = attachRimp(video, { trustPolicy, recover: { consent } });
+      own = { player, url };
+      void player.ready.then((s) => (report("own", s), player.refined)).then((s) => own?.player === player && report("own", s));
+    },
+    { once: true },
+  );
+  video.addEventListener("error", () => ($("own-status").textContent = "This browser cannot play that file."), { once: true });
+  video.src = url;
+});
 
 void attachRimp($<HTMLVideoElement>("original"), { trustPolicy, envelopeUrl: "/trailer.rimp.jws" }).ready.then((s) => report("original", s));
 

@@ -17,15 +17,15 @@ export default defineConfig({
   timeout: 120_000,
   // The tests share one registry, and two copies of one video in it are ambiguous by design.
   workers: 1,
-  use: { baseURL: "http://localhost:5174", viewport: { width: 1300, height: 950 }, acceptDownloads: true },
+  use: { baseURL: "http://localhost:5184", viewport: { width: 1300, height: 950 }, acceptDownloads: true },
   projects: browsers.map((b) => projects[b as keyof typeof projects]),
   webServer: [
-    { command: "npm run dev", url: "http://localhost:5174", reuseExistingServer: !process.env.CI },
+    { command: "npm run dev -- --port 5184 --bypass-lock", url: "http://localhost:5184", reuseExistingServer: !process.env.CI },
     {
       // The demo's test page, used to check that what the studio published can be recovered by a player.
-      command: "npm run dev -w @rimp/demo -- --port 5173 --strictPort",
+      command: "npm run dev -w @rimp/demo -- --port 5183 --strictPort --bypass-lock",
       cwd: "../..",
-      url: "http://localhost:5173",
+      url: "http://localhost:5183",
       reuseExistingServer: !process.env.CI,
     },
     {
@@ -38,7 +38,7 @@ export default defineConfig({
         PORT: "8788",
         REGISTRY_DATA: "memory",
         REGISTRY_SEED_FILE: here(".e2e/seed.json"),
-        STUDIO_ORIGINS: "http://localhost:5174",
+        STUDIO_ORIGINS: "http://localhost:5184",
         REGISTRY_NO_LIMITS: "1",
       },
     },

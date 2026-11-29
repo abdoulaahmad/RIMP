@@ -415,7 +415,7 @@ Measured on the tuning corpus (section 12.8): 94 of 96 copies were narrowed, to 
 ### 12.6 Using a recovered manifest
 
 - **Time.** An interaction is active when received time plus the offset lies in its interval, after the interval has been shortened at both ends by the uncertainty. An interaction whose interval shrinks to nothing is not shown. A hotspot is therefore never presented over a moment it was not authored for, at the cost of appearing slightly late and leaving slightly early.
-- **Position.** Regions are fractions of the picture. When the received frame has black bars, the picture is the content box found in step 1, and regions are placed within it.
+- **Position.** Regions are fractions of the reference frame, including any black margins the original has of its own. A black border in a received frame may therefore be the copy's or the original's, and a player tells them apart by shape. If the received frame has the reference's aspect ratio, nothing was added and regions are placed over the whole frame. If it has another, the copy was padded: when the visible picture (the content box of step 1) lies within a centred frame of the reference's aspect ratio, regions are placed in that frame; otherwise in the visible picture. The last case, padding off centre or a cropped copy, is exact only when the original has no black margins. Placing it exactly in general needs the original's content box to be signed, which is not yet specified.
 - **Seek.** A `seek` target is a reference time; the player moves to that time minus the offset, and not before the start of the received video.
 
 ### 12.7 Reading frames

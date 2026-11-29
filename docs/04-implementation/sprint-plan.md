@@ -904,3 +904,15 @@ Requested by the project owner after the sprint ("publish to the public registry
 ### Out of scope
 
 Accounts with passwords or email, payment, a web dashboard for publishers, and moderation of what manifests say.
+
+### After sprint 8 (2026-11-29): a placement fault found by the project owner
+
+The project owner made a video interactive with the authoring tools, recovered it on the demo's recovery page, and reported that the buttons were a little out of place.
+
+- **Cause.** Regions are fractions of the reference frame. The player placed recovered regions inside the *visible picture* of the received frame, on the assumption that any black border was added by the copy. This video has black margins of its own, above and below a terminal window, so every region was squeezed into the smaller area. The fault affects any original with black margins, which is common in phone recordings; it was not seen before because the demo trailer fills its frame.
+- **Fix.** The player now tells the two cases apart by shape (specification section 12.6). A received frame with the reference's aspect ratio has had nothing added, so regions go over the whole frame. One with another shape was padded: regions go in the centred frame of the reference's shape when the visible picture lies within it, and in the visible picture otherwise.
+- **Checked.** On the project owner's video the three regions measured now sit at exactly the fractions authored. The padded trailer still overlaps its target fully in three engines. Five unit tests cover the rule.
+- **What remains wrong.** A copy padded off centre, or cropped, of an original that has black margins is still placed inexactly. Placing it exactly needs the original's own content box to be signed alongside the fingerprint, which is a change to the envelope and is not specified. Not built.
+- **Also added:** a card on the demo's recovery page for choosing a video file of one's own; the permission question now scrolls into view, after the project owner was left looking at "Looking at the video…" while the question waited out of sight at the top of the page.
+- **Tests moved off the developer's ports.** The browser tests now start their own demo, studio and registry on ports of their own, so they neither read nor write the servers a person is using.
+- **Tests:** 425 unit tests; 117 demo and 18 studio browser tests across three engines, all passing in full runs after the last change. The new recovery-page card has no automated test.
