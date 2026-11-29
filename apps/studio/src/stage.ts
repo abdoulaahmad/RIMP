@@ -6,7 +6,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { contentRect, type Rect } from "@rimp/web";
 import type { Region } from "@rimp/spec";
-import { addInteraction, clock, moveRegion, regionFromCorners, resizeRegion, type DraftInteraction, type Edges } from "./model.ts";
+import { addInteraction, clock, moveRegion, regionFromCorners, resizeRegion, type DraftInteraction, type Edges } from "@rimp/authoring";
 import { store } from "./store.ts";
 
 const HANDLES: { name: string; edges: Edges }[] = [

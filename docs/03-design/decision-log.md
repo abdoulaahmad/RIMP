@@ -191,3 +191,14 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Decision:** `apps/studio` uses Vue 3. Components are plain TypeScript files that build their output with Vue's `h()` function, not single-file `.vue` components.
 - **Why:** the studio handles a private key, so its page forbids script evaluation by content security policy; Vue templates compiled in the browser need that evaluation. Compiling `.vue` files at build time avoids it too, but adds a compiler plugin, a second type checker and a lint plugin to a toolchain that is otherwise one compiler and one linter. Render functions need none of these and are checked by the same `tsc` as everything else.
 - **Cost:** the components read less like HTML. Acceptable for an app of this size; revisit if the studio grows.
+
+## D25. Assisted authoring is an MCP server, not an AI service of ours
+
+- **Date:** 2026-11-29. **Status:** accepted; chosen by the project owner ("I will just build the MCP; the user will download and use it"), who also asked for it to be built alongside sprint 8.
+- **Decision:** the project ships a Model Context Protocol server, `packages/mcp`, that a publisher runs locally. Their own AI assistant looks at frames and proposes interactions through the server's tools. The project runs no model and holds no API key.
+- **Why:** the publisher chooses which assistant sees their video, and the project takes on no AI service to run, pay for or secure.
+- **Secrets stay out of the conversation.** The signing key and registry token are given as a file path or environment variable and read by the server at the moment of use. An assistant that never holds a secret cannot leak it or be talked out of it.
+- **A person approves signing.** A signature says the publisher stands behind every link, and an assistant can misread one. The sign and register tools are marked as not read-only so that hosts ask first, and where the host supports it the server asks the person directly. The server cannot force a host to ask; the documentation says so.
+- **Frames are read with FFmpeg,** since there is no browser. This is the same path the project's own tools use to fingerprint the demo trailer, which browsers then recover.
+- **The draft logic is shared with the studio:** it moves from `apps/studio` to a package, `packages/authoring`, so the two cannot drift apart.
+- **Not published anywhere yet.** The server is built as one file. Putting it on npm or a release page is an outward step for the project owner to order.

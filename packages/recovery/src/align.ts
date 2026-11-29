@@ -32,6 +32,8 @@ export interface AlignOptions {
   maxSpreadMs: number;
   /** Fewest samples that must overlap the reference for an offset to be considered. */
   minOverlap: number;
+  /** The stated uncertainty is never less than this plus one step. */
+  floorMs: number;
 }
 
 /** Starting values, not calibrated (decision D20). */
@@ -45,6 +47,7 @@ export const DEFAULT_ALIGN: AlignOptions = {
   minShare: 0.6,
   maxSpreadMs: 1000,
   minOverlap: 6,
+  floorMs: 500,
 };
 
 export type AlignFailure = "too_few_samples" | "no_match" | "too_few_matches" | "offset_uncertain" | "offset_ambiguous";
@@ -206,7 +209,7 @@ export function estimateOffset(
     // reference grid, plus the spacing at which offsets were tried. On real
     // recordings the estimate was up to 525 ms from the truth, so a floor of
     // half a grid step proved too optimistic.
-    uncertaintyMs: Math.max(spreadMs / 2, 2 * o.reachMs) + o.stepMs,
+    uncertaintyMs: Math.max(spreadMs / 2, o.floorMs) + o.stepMs,
     support: best.support,
     overlap: best.overlap,
     meanBits: best.bits / best.support,

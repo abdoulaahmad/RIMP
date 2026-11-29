@@ -18,7 +18,7 @@ import {
   trustPolicyEntry,
   type DraftInteraction,
   type Fault,
-} from "./model.ts";
+} from "@rimp/authoring";
 import { Cancelled, fingerprint, generateKeyFile, publicKeyOf, register, sign } from "./publish.ts";
 import { Stage } from "./stage.ts";
 import { checked, clearSigned, setFingerprint, setVideo, store } from "./store.ts";

@@ -99,6 +99,21 @@ Priorities: **Must** is required for the MVP; **Should** is expected but can sli
 | FR-34 | The studio computes the fingerprint, signs the envelope and registers both. The private key is read from the publisher's device and is never sent anywhere. | Must |
 | FR-35 | The studio exports the envelope and fingerprint as files for static hosting. | Should |
 
+### 3.7 Assisted authoring
+
+Added 2026-11-29 at the project owner's request. A publisher's own AI assistant drafts the manifest; the project supplies the tools it works with, as a Model Context Protocol (MCP) server the publisher downloads and runs on their own machine.
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-36 | An MCP server lets an assistant open a local video, see still frames from it, and learn where the picture holds still and where it changes. | Must |
+| FR-37 | The assistant can add, change and remove interactions and set the manifest's settings. Every draft is checked by the validator the player uses, and faults are reported in words the assistant can act on. | Must |
+| FR-38 | The assistant can see its own work: a frame with the drafted regions drawn on it. | Must |
+| FR-39 | The server fingerprints, signs, registers and exports, producing the same files the studio does. | Must |
+| FR-40 | The private key and the registry token never enter the conversation. They are named by file path or environment variable; their contents are never returned, logged or included in an error. | Must |
+| FR-41 | Signing states in plain words what is about to be signed, every link and action included, and is marked to the assistant's host as an action needing the person's approval. Nothing is signed or registered as a side effect of another tool. | Must |
+| FR-42 | The server runs offline except for registration, sends nothing anywhere but the registry it is told to, and needs only Node and FFmpeg. | Must |
+| FR-43 | A draft can be saved and reopened, and an existing manifest or envelope opened for a new revision. | Should |
+
 ## 4. Non-functional requirements
 
 Figures marked *target* are goals to be measured, not achieved results.

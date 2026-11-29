@@ -1,0 +1,133 @@
+{
+  "rule": "The split is by group, never by copy. A group is one application: recordings named <application>__<what> share a group, since they are each other's hard negatives. A recording with no such name is a group of its own. Every copy of a recording goes where the recording goes. The eight recordings in hand before the split was made (2026-11-28) are all in the tuning part: they had been looked at many times and helped choose the starting values. A new group goes to the held-out part if that keeps the held-out share of its kind (device and motion of its first recording) at or below one third, counting it; otherwise to tuning. New groups are taken in the order of the SHA-256 of their names, so the order they arrive in or are listed in does not matter within a batch. A new recording that belongs to a group already assigned joins that group's part. Assignments are never changed afterwards.",
+  "recordings": [
+    {
+      "id": "pdfutil",
+      "file": "pdfutil.mp4",
+      "group": "pdfutil",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 22400,
+      "stillShare": 0.24,
+      "motion": "mixed",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.50.51.mp4"
+      }
+    },
+    {
+      "id": "quran__scroll",
+      "file": "quran__scroll.mp4",
+      "group": "quran",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 26730,
+      "stillShare": 0.11,
+      "motion": "scrolling",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.49.02 (1).mp4"
+      }
+    },
+    {
+      "id": "quran__settings",
+      "file": "quran__settings.mp4",
+      "group": "quran",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 25220,
+      "stillShare": 0.16,
+      "motion": "mixed",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.50.51 (1).mp4"
+      }
+    },
+    {
+      "id": "random",
+      "file": "random.mp4",
+      "group": "random",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 28800,
+      "stillShare": 0.51,
+      "motion": "still",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.48.25.mp4"
+      }
+    },
+    {
+      "id": "screen-20261128-170437-1795881824812",
+      "file": "screen-20261128-170437-1795881824812.mp4",
+      "group": "screen-20261128-170437-1795881824812",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 52660,
+      "stillShare": 0.12,
+      "motion": "scrolling",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.49.02.mp4"
+      }
+    },
+    {
+      "id": "YouTube__scroll",
+      "file": "YouTube__scroll.mp4",
+      "group": "youtube",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 24410,
+      "stillShare": 0.04,
+      "motion": "scrolling",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.48.24.mp4"
+      }
+    },
+    {
+      "id": "YouTube__setting",
+      "file": "YouTube__setting.mp4",
+      "group": "youtube",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 23130,
+      "stillShare": 0.07,
+      "motion": "scrolling",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.48.24 (1).mp4"
+      }
+    },
+    {
+      "id": "youtube__viewing",
+      "file": "youtube__viewing.mp4",
+      "group": "youtube",
+      "device": "phone",
+      "width": 1080,
+      "height": 2424,
+      "durationMs": 29430,
+      "stillShare": 0.22,
+      "motion": "mixed",
+      "part": "tuning",
+      "added": "2026-11-29",
+      "platformCopies": {
+        "whatapp": "WhatsApp Video 2026-11-28 at 10.47.46.mp4"
+      }
+    }
+  ]
+}

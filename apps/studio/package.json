@@ -9,5 +9,13 @@
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
-  "dependencies": { "@rimp/core": "*", "@rimp/fingerprint": "*", "@rimp/spec": "*", "@rimp/trust": "*", "@rimp/web": "*", "vue": "^3.5.0" }
+  "dependencies": {
+    "@rimp/authoring": "*",
+    "@rimp/core": "*",
+    "@rimp/fingerprint": "*",
+    "@rimp/spec": "*",
+    "@rimp/trust": "*",
+    "@rimp/web": "*",
+    "vue": "^3.5.0"
+  }
 }

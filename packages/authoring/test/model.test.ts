@@ -20,7 +20,7 @@ import {
   trustPolicyEntry,
   uniqueId,
   type Draft,
-} from "../src/model.ts";
+} from "../src/index.ts";
 
 const video = { width: 1280, height: 720, durationMs: 24000 };
 const NOW = Date.parse("2026-11-29T12:00:00Z");

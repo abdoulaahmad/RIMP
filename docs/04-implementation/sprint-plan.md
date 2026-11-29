@@ -684,3 +684,108 @@ Awaiting the project owner's review. The goal was met: the trailer was authored 
 **Found on the way: the same video registered twice cannot be recovered.** A new manifest gets a new media ID. If a publisher authors the same video again from scratch and registers it, the registry holds two entries with the same fingerprint, and a player rightly refuses to choose ("more than one registered video fits this one"). The tests hit this and now revoke what they register. For a publisher the way out today is to revoke the old entry or to open the old envelope and publish a new revision. The studio does not yet warn before registering a video the registry already knows. This needs a decision: warn in the studio, refuse in the registry, or have players prefer the newest.
 
 - **Not done:** undo; keyboard-only drawing of a region (a region can be selected and its fields edited by keyboard, but drawing needs a pointer); checking the studio with a screen reader; fingerprinting speed on a long video was not measured; a fingerprint made in one browser and recovered in another was not tested here (risk R5).
+
+## 13. Sprint 8 backlog: Benchmark, part 1 (M7)
+
+**Status:** approved by the project owner on 2026-11-29. No new recordings had arrived when work began, so it began on the eight in hand (point 2 below).
+
+**Goal:** the numbers that decide whether a video is accepted stop being guesses. A corpus is assembled, split once into a tuning part and a held-out part, and the thresholds are chosen on the tuning part only. The held-out part is not looked at in this sprint; it is run once, in sprint 9, for the report.
+
+**What exists already:** eight phone recordings, their 48 copies, and two measuring tools (`tools/measure-recovery.mjs`, `tools/measure-refine.mjs`). Every threshold in the specification was set by reasoning or on those same 48 copies, and is marked as uncalibrated.
+
+### What is needed from the project owner
+
+The test plan asks for at least 30 reference recordings and 100 negatives. Recordings cannot be made by the engineer.
+
+| Wanted | How many | Why |
+| --- | --- | --- |
+| New screen recordings, 20 to 90 seconds each | 22 or more, to reach 30 | The count the test plan sets |
+| Of those, desktop tutorials with long still screens | 8 or more | Untested so far, and the case most likely to be refused or confused (risk R2) |
+| Of those, pairs that are easily confused: two different tutorials in one application, or an earlier and a later take of the same tutorial | 5 pairs or more | The hard negatives. Zero wrong accepts means little without them |
+| Copies sent through messaging platforms and saved back | Each recording through WhatsApp; 10 or more through a second platform | Real re-encoding, which the engineer cannot imitate |
+
+They go in `spike/clips/originals` and `spike/clips/platform/<platform>`, as before. They are not committed.
+
+### Backlog
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S8-1 | Corpus list: every recording with its kind (phone or desktop, scrolling or still), its confusable partner if any, and which part it belongs to | The list is committed (names and labels only, no video); every recording is in exactly one part | Must |
+| S8-2 | The split, made once and by recording, not by copy: all copies of a recording go where the recording goes, and so does its confusable partner. About two thirds tuning, one third held out, balanced by kind | The rule and the result are committed before any tuning run; the tools refuse to read held-out recordings unless told to | Must |
+| S8-3 | Variants made by one script from the originals: 1080p, 720p, 360p; two bit rates; 15 and 30 frames per second; three trim offsets; letterboxed. The true offset of each trimmed copy taken from the frame times, not the trim point | The script is committed; the variant list is reproducible from the originals | Must |
+| S8-4 | One benchmark tool in place of the two measuring tools: for each copy, the decision against its own reference and against every other reference, the offset error, the stated uncertainty, and frames read | One command produces one results file for a chosen part | Must |
+| S8-5 | Negatives: every copy against every other recording's reference, and the confusable pairs reported on their own | At least 100 negative trials in each part, with the confusable pairs listed separately | Must |
+| S8-6 | Thresholds chosen on the tuning part: match limit (31 bits), quality floor (50), rest limit (8), change limit (64), the support and share needed, the allowance for narrowing (100 ms), and the uncertainty floor (550 ms) | For each, the value chosen, the range tried, and what it cost or gained, in a table. A value is changed only where the tuning part shows a clear gain with no wrong accept | Must |
+| S8-7 | Where the timing margin comes from: with true offsets now measured properly, whether the 550 ms floor can come down | The floor is restated from measured errors, or kept with the reason given | Must |
+| S8-8 | The same recordings in real browsers: a sample of the tuning part run in Chrome, Firefox and WebKit, to compare with the tool's figures | The difference between tool and browser is reported; a difference that would change a threshold is investigated | Must |
+| S8-9 | A fingerprint made in one browser, recovered in another | Reported for the three engines, on at least five recordings (risk R5) | Should |
+| S8-10 | Speed on the declared test device, per engine, median and worst | Reported against the 2-second target; the case for or against the decoder path stated from these figures | Should |
+| S8-11 | Specification updated with the calibrated values and the measurements behind them | Every "starting value, not calibrated" note is replaced or explicitly kept | Must |
+| S8-12 | Preview database replaced before it expires on 2026-12-05 | Preview points at a database that does not expire | Should |
+
+### Points to settle at planning
+
+1. **The same video registered twice** (found in sprint 7) is not a benchmark matter and is not in this backlog. It still needs a decision; the recommendation stands: the studio asks the registry first and offers "publish as a new revision".
+2. **If fewer than 30 recordings arrive,** the sprint runs on what there is and the report says how many. The split is still made, and is not remade when more arrive: later recordings are added to the parts by the same rule.
+3. **The eight existing recordings have been looked at many times** and helped choose the present values. They go in the tuning part, all of them.
+4. **Test device.** The figures so far are from this Mac. Unless told otherwise it is the declared test device, and the report names its model and the browser versions.
+
+### Risks to this sprint
+
+| Risk | Response |
+| --- | --- |
+| Too few recordings, or too few of the hard kinds | Run on what there is; state the count; do not claim what the corpus cannot show |
+| Tuning leaks into the held-out part | The split is by recording and committed first; the tools refuse held-out recordings by default; the held-out run happens once, in sprint 9 |
+| Thresholds tuned to these recordings and no others | Change a value only for a clear gain; prefer the customary values where the data does not decide |
+| A threshold change breaks the live demo's trailer | The trailer's recovery tests run on every change |
+
+### Out of scope for this sprint
+
+The held-out run and the benchmark report (sprint 9), the decoder path, the on-device cache, fullscreen, and deploying the studio.
+
+## 14. Sprint 10 backlog: Assisted authoring by MCP (run alongside sprint 8)
+
+**Status:** requested and ordered built by the project owner on 2026-11-29 ("draft the requirements and backlog, build it now in parallel"). The items below are the engineer's breakdown and were not separately reviewed before work began. Requirements FR-36 to FR-43; decision D25.
+
+**Goal:** a publisher points their AI assistant at a video file and ends with a signed, registered manifest they have approved, without drawing a single rectangle by hand.
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S10-1 | The studio's draft logic moves to `packages/authoring`, used by both | The studio's tests pass unchanged | Must |
+| S10-2 | `packages/mcp`: an MCP server over standard input and output, built to one file | An MCP client lists its tools | Must |
+| S10-3 | `open_video`: size, length, and the stretches where the picture holds still and where it changes | The trailer's two scene changes are reported at the right times | Must |
+| S10-4 | `get_frame`: a still image at a time, optionally with a grid to help place regions | Returns an image an assistant can read | Must |
+| S10-5 | Draft tools: add, update, remove and list interactions; manifest settings; validate | An invalid draft is refused in words naming the interaction and field | Must |
+| S10-6 | `preview`: the frame with the drafted regions drawn on it | The regions fall where their fractions say | Must |
+| S10-7 | `fingerprint`, `sign`, `register`, `export` | The trailer, authored through the tools alone, is recovered from a trimmed copy | Must |
+| S10-8 | Secrets by path or environment variable only | A test finds the key and the token in no tool result and no error | Must |
+| S10-9 | Signing summarises what is signed and is marked as needing approval | The summary lists every link; the tool is not marked read-only | Must |
+| S10-10 | Save and reopen a draft; open an existing manifest or envelope for a new revision | Revision 2 is produced from revision 1's envelope | Should |
+| S10-11 | A short guide: install, connect to an assistant, an example session, and what the server cannot guarantee | In the package's README | Must |
+| S10-12 | How well an assistant places regions | Measured on a few frames and reported, or stated as not measured | Should |
+
+**Out of scope:** running any model; publishing the server to npm or a release page; audio; batch processing of many videos; a hosted version.
+
+### Sprint 10 (2026-11-29): Assisted authoring by MCP
+
+Awaiting the project owner's review. Built alongside sprint 8, which is still running. The goal was met as far as it can be shown without a person and their assistant in the loop: the demo trailer was authored, signed and registered through the server's tools alone, and recovered from a trimmed, shrunken copy.
+
+| Item | Result |
+| --- | --- |
+| S10-1 Draft logic shared | Done: `packages/authoring`. The studio's 18 browser tests and the 21 model tests pass unchanged |
+| S10-2 The server, built to one file | Done: `packages/mcp`, twelve tools; `npm run build -w @rimp/mcp` writes one 1.4 MB file. Started as a real process and driven over standard input and output, it listed its tools, opened the trailer and returned a frame |
+| S10-3 `open_video` | Done. The trailer's scene changes are reported at 8 s and 16 s |
+| S10-4 `get_frame` | Done, with an optional grid every tenth of the picture |
+| S10-5 Draft tools and validation | Done. Faults read, for example, `In "read-the-docs", field action.url: ...` |
+| S10-6 `preview` | Done: regions outlined in named colours, with a list saying which is which |
+| S10-7 Fingerprint, sign, register, export | Done. Fingerprinting happens when the video is opened. The exported envelope verifies and the registered trailer is recovered at the right offset |
+| S10-8 Secrets by path or environment variable | Done. A test searches every tool result, every error and every question put to the person for the key's secret and the token, and finds neither. A file that is not a key is refused without repeating its contents |
+| S10-9 Approval before signing | Done as far as a server can. The summary lists every link and action. Where the host can put a question to the person, the server asks and signs only on yes; tests cover yes, no, and a host that cannot ask. `sign` and `register` are marked as changing things, `register` as reaching outside |
+| S10-10 Continue from an envelope | Done: revision 2 is produced from revision 1's envelope and registered. **A draft that is not yet valid cannot be saved**; only a valid manifest can be exported and reopened |
+| S10-11 Guide | Done: `packages/mcp/README.md` |
+| S10-12 How well an assistant places regions | **Not measured.** One informal check: reading the grid image of the trailer at 4 s, the engineer (itself an assistant) put the button at left 36%, top 60%, 28% wide, 12% tall, which is where it was authored. That is one frame of a clean synthetic video and proves little |
+
+- **What a server cannot guarantee,** and the guide says: if the host approves tools automatically, nothing stops an assistant from signing; and an assistant with its own file tools could read the key file without going through this server.
+- **Instructions to the assistant** are sent with the server: only links seen in the video or given by the person, never sign or register unasked, never ask for a key or token in the conversation. These are requests to a model, not controls.
+- **Tests:** 16, of which 13 need FFmpeg and are skipped, with a warning, where it is missing.
+- **Not done:** publishing the server anywhere; a trial with a real assistant and a real screen recording; more than one video at a time; saving an unfinished draft.

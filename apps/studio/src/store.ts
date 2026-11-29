@@ -1,7 +1,7 @@
 /** Everything the studio holds while a publisher works. Nothing here is saved between visits. */
 import { markRaw, reactive, watch } from "vue";
 import type { FingerprintResult } from "@rimp/fingerprint";
-import { check, newDraft, type Checked, type Draft, type VideoInfo } from "./model.ts";
+import { check, newDraft, type Checked, type Draft, type VideoInfo } from "@rimp/authoring";
 
 export interface LoadedVideo extends VideoInfo {
   /** A local address for the chosen file. The file itself goes nowhere. */
