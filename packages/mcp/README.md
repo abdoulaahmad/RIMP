@@ -60,9 +60,23 @@ With Claude Code: `claude mcp add rimp -- node /full/path/to/rimp-mcp.mjs`
 | `get_draft` | The draft, and what, if anything, is wrong with it |
 | `preview` | A frame with the drafted regions drawn on it |
 | `open_manifest` | Continue from a manifest, or from a signed envelope as its next revision |
+| `create_key` | Make a new key pair; the private key goes to a file, only the public key is returned |
 | `sign` | Sign with your private key, read from a file |
-| `register` | Send the envelope and fingerprint to a registry |
+| `register` | Publish the envelope and fingerprint to the public registry, or to one you host |
 | `export` | Write the manifest, envelope and fingerprint files |
+
+## Where you can publish
+
+| | Registry | What you need first |
+| --- | --- | --- |
+| **Public** (the default) | `https://rimp-registry.vercel.app` | Its operator must add your domain and public key and give you a token. There is no sign-up form yet |
+| **Self-hosted** | The address of a registry you run | You add your own domain and key with the registry's admin command, which also issues your token |
+
+Tell your assistant which one: "publish to the public registry" or "publish to https://registry.mydomain.com". Signing is the same for both, and one signed envelope can be published to both.
+
+A registry only makes your manifest findable. It does not make it trusted: a site that embeds your video decides that, by listing your public key. `export` gives you the entry to send them.
+
+Registering the same video again under a new manifest, instead of as a new revision, leaves two entries a player cannot choose between. To change something already published, open its envelope with `open_manifest` and publish the next revision.
 
 ## Your key and your token
 

@@ -113,6 +113,8 @@ Added 2026-11-29 at the project owner's request. A publisher's own AI assistant 
 | FR-41 | Signing states in plain words what is about to be signed, every link and action included, and is marked to the assistant's host as an action needing the person's approval. Nothing is signed or registered as a side effect of another tool. | Must |
 | FR-42 | The server runs offline except for registration, sends nothing anywhere but the registry it is told to, and needs only Node and FFmpeg. | Must |
 | FR-43 | A draft can be saved and reopened, and an existing manifest or envelope opened for a new revision. | Should |
+| FR-44 | Publishing offers two destinations: the project's public registry, by default, and a registry the publisher hosts, by its address. | Must |
+| FR-45 | The server can make a new key pair, writing the private key to a file only its owner can read and returning only the public key. It never overwrites a file. | Should |
 
 ## 4. Non-functional requirements
 

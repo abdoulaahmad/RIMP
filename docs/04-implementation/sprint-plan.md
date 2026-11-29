@@ -837,3 +837,70 @@ These are results on the recordings the values were chosen on. They are not the 
 - **A fault in the tests, found and fixed:** the demo's browser tests used the same local address as a developer's own registry, so they wrote test registrations into the project owner's running registry and were subject to its rate limits. They now use a port of their own.
 - **Still open from the backlog's points:** which split rule applies to the three recordings expected. The engineer recommends holding all three out of tuning; the committed rule would put first-of-a-kind recordings in tuning. Not yet decided by the project owner.
 - **Carried to sprint 9:** the three recordings; the held-out run; S8-9 and S8-10; a copy-by-copy comparison of tool and browser; the benchmark report.
+
+### Sprint 10, addition (2026-11-29): two places to publish
+
+Requested by the project owner after the sprint ("publish to the public registry, and self-hosted too; it should have two options"). FR-44, FR-45.
+
+- `register` now takes `"public"`, the default, or the address of a registry the publisher hosts. The public address is `https://rimp-registry.vercel.app`.
+- `create_key` makes a key pair for a publisher who has none. The private key is written to a file only its owner can read and is never returned or overwritten.
+- A refusal for want of a token or a known publisher now says what a registry needs before it will accept someone.
+- Tests: 18 in the package, among them that the default goes to the public address, that a named address is used as given, and that a made key signs and shows only its public half.
+- **What this does not do:** let a stranger onto the public registry. A publisher exists there only when the operator has added them by hand. Section 15 proposes how to change that.
+
+## 15. Sprint 11 backlog: Joining the public registry without the operator (draft)
+
+**Status:** draft for the project owner's approval. Nothing here is built. It changes who may publish as whom, so it needs a security review before code, not after.
+
+**Goal:** someone who controls a domain can become a publisher on the public registry, with their key, by proving that control, and without anyone at the project doing anything.
+
+**Why proof is needed:** a publisher is a domain name. Without proof, anyone could register as any domain. Viewers would still be safe, because a player uses only keys the embedding site has pinned; but the registry would fill with false claims, links would be shown as belonging to domains that never made them, and a real owner arriving later would find their name taken.
+
+### Proposed requirements
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-46 | A person can ask the registry to enrol a domain with a public key. The registry answers with a challenge to place on that domain. | Must |
+| FR-47 | Control is proved by serving a file at `https://<domain>/.well-known/rimp.json` that lists the public key and repeats the challenge. The registry fetches it over HTTPS with a valid certificate, following no redirect to another host. | Must |
+| FR-48 | On proof, the registry records the publisher and key and issues a token, shown once. | Must |
+| FR-49 | A domain already enrolled can add or replace a key only by proving control again. A token alone cannot change keys. | Must |
+| FR-50 | The registry re-checks the file from time to time. A domain that stops serving it for a stated period is suspended: its manifests are no longer offered to players until it is proved again. | Should |
+| FR-51 | Enrolment is limited per address and per domain, and the registry will not fetch from private or local addresses. | Must |
+| FR-52 | The MCP server and the studio can carry out enrolment: make the key, show the person the file to place, check it, and store the token in a file. | Should |
+| FR-53 | The operator can refuse or remove a publisher, and can turn open enrolment off. | Must |
+
+### Backlog
+
+| ID | Item | Accepted when | Priority |
+| --- | --- | --- | --- |
+| S11-1 | Security design: threats of open enrolment and the answer to each, added to the security design document | Reviewed and approved by the project owner before any code | Must |
+| S11-2 | Data model: pending enrolments with their challenges and expiry; when a domain was last proved | Migration applies to a copy of production | Must |
+| S11-3 | `POST /v1/publishers` to begin, `POST /v1/publishers/{domain}/verify` to complete | A domain serving the right file is enrolled; one serving the wrong key, the wrong challenge, or nothing is not | Must |
+| S11-4 | The fetch itself made safe: HTTPS only, certificate checked, no redirect off the host, small size and short time limits, no private or local addresses | Each of these has a test that tries it | Must |
+| S11-5 | Adding and replacing keys by fresh proof | A stolen token cannot add a key | Must |
+| S11-6 | Limits on enrolment attempts | Exceeding them is refused and the limit is reported | Must |
+| S11-7 | Periodic re-check and suspension | A domain that removes the file stops being offered after the stated period, and returns when it is proved again | Should |
+| S11-8 | Operator controls: list, remove, and an off switch for open enrolment | Shown in tests | Must |
+| S11-9 | `enrol` in the MCP server, and a panel in the studio | A new publisher goes from nothing to a registered manifest without the operator | Should |
+| S11-10 | Specification section 11 and the API specification updated | In the same change | Must |
+
+### Points to settle at planning
+
+1. **A file on the domain, or a DNS record.** A file is easier for most people and is what is proposed. A DNS record proves more (control of the whole domain, not one web server) and suits people with no website. Both could be offered; one is enough to start.
+2. **Subdomains.** Whether proving `example.org` covers `videos.example.org`. Proposed: no; each name is proved by itself.
+3. **Hosting platforms.** On a shared platform such as `someone.github.io`, the person controls their own subdomain and can prove it; they cannot prove the platform's own name. That falls out of point 2 with no extra rule.
+4. **Cost and abuse.** Open enrolment invites automated sign-ups against a free database and a free hosting plan. Limits help; a waiting list or operator approval can be switched on if they do not.
+5. **Whether to do this at all for the MVP.** Enrolling by hand works for a handful of publishers and costs nothing to build. This sprint is worth it once strangers are actually asking.
+
+### Risks
+
+| Risk | Response |
+| --- | --- |
+| The registry is tricked into fetching an internal address | S11-4, tested |
+| A domain changes hands and the old owner keeps publishing | Re-check and suspension (S11-7); the new owner replaces the key by proving control |
+| A compromised web server lets an attacker enrol a key for a real domain | The same compromise defeats any proof by file. Sites embedding the video still pin keys themselves, so viewers are not exposed unless the site is also deceived. Stated in the security design |
+| The registry becomes a target once it is open | Limits, the off switch, and nothing in the registry being trusted by players in the first place |
+
+### Out of scope
+
+Accounts with passwords or email, payment, a web dashboard for publishers, and moderation of what manifests say.

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ import { admin } from "../../../services/registry/src/index.ts";
 import { ORIGIN, world, type World } from "../../../services/registry/test/helpers.ts";
 import { gridFrames, probe } from "../src/media.ts";
 import { createServer } from "../src/server.ts";
-import { findScenes, Refusal, Session } from "../src/session.ts";
+import { findScenes, PUBLIC_REGISTRY, Refusal, Session } from "../src/session.ts";
 
 const file = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const TRAILER = file("apps/demo/public/trailer.mp4");
@@ -172,11 +172,13 @@ describe.skipIf(!hasFfmpeg)("a session on the demo trailer", () => {
 
   it("registers, exports, and the result is recovered from a trimmed, shrunken copy (S10-7)", async () => {
     await expect(session.register("http://registry.test", { file: tokenFile }, fetcher)).rejects.toThrow("https://");
+    await expect(session.register("not an address", { file: tokenFile }, fetcher)).rejects.toThrow('Give "public"');
     await expect(session.register(ORIGIN, { env: "RIMP_TOKEN_NOT_SET_ANYWHERE" }, fetcher)).rejects.toThrow("must not be put in the conversation");
     const wrong = join(dir, "wrong-token");
     writeFileSync(wrong, "rimp_this_is_not_the_token_0000000000");
     const refused = await session.register(ORIGIN, { file: wrong }, fetcher).catch((e: Error) => e.message);
     expect(refused).toContain("refused (401)");
+    expect(refused).toContain("arranged with its operator");
     expect(refused).not.toContain("rimp_this_is_not");
 
     const registered = await session.register(ORIGIN, { file: tokenFile }, fetcher);
@@ -254,7 +256,7 @@ describe.skipIf(!hasFfmpeg)("over the protocol", () => {
   it("lists its tools, marking which change things and which reach outside (S10-2, S10-9)", async () => {
     const { client } = await connect("none");
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(["add_interaction", "export", "get_draft", "get_frame", "open_manifest", "open_video", "preview", "register", "remove_interaction", "set_manifest", "sign", "update_interaction"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["add_interaction", "create_key", "export", "get_draft", "get_frame", "open_manifest", "open_video", "preview", "register", "remove_interaction", "set_manifest", "sign", "update_interaction"]);
     const by = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
     for (const name of ["open_video", "get_frame", "get_draft", "preview"]) expect(by[name]?.readOnlyHint).toBe(true);
     for (const name of ["sign", "register"]) expect(by[name]).toMatchObject({ readOnlyHint: false, destructiveHint: true });
@@ -297,6 +299,51 @@ describe.skipIf(!hasFfmpeg)("over the protocol", () => {
     const all = everything.join("\n") + asked.join("\n");
     expect(all).not.toContain(secret);
     expect(all).not.toContain(w.token);
+  }, 120_000);
+
+  it("publishes to the public registry by default, and to a self-hosted one by its address", async () => {
+    const seen: string[] = [];
+    const spy = ((input: RequestInfo | URL, init?: RequestInit) => (seen.push(String(input)), fetcher(new URL(new URL(String(input)).pathname, ORIGIN), init))) as typeof fetch;
+    const server = createServer(new Session(), spy);
+    const client = new Client({ name: "test", version: "0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    const call = async (name: string, args: Record<string, unknown> = {}) => ((await client.callTool({ name, arguments: args })) as { isError?: boolean; content: { text?: string }[] });
+    await call("open_video", { path: TRAILER });
+    await call("set_manifest", { publisher: "example.org" });
+    await call("add_interaction", docs);
+    await call("sign", { keyFile, kid: "mcp-1" });
+    expect((await call("register", { tokenFile })).isError).toBeFalsy();
+    expect(seen.at(-1)).toBe(`${PUBLIC_REGISTRY}/v1/media`);
+    // The same revision again, to a registry of the publisher's own.
+    await call("update_interaction", { id: "read-the-docs", label: "Docs" });
+    await call("set_manifest", { revision: 2 });
+    await call("sign", { keyFile, kid: "mcp-1" });
+    expect((await call("register", { registry: "https://registry.my-own.example/", tokenFile })).isError).toBeFalsy();
+    expect(seen.at(-1)).toBe("https://registry.my-own.example/v1/media");
+    expect(JSON.parse((await call("get_draft")).content[0]!.text!).registeredWith).toBe("https://registry.my-own.example");
+  }, 120_000);
+
+  it("makes a key that signs, tells only its public half, and never overwrites", async () => {
+    const { call } = await connect("none");
+    const path = join(dir, "made.jwk");
+    const made = await call("create_key", { path });
+    expect(made.error).toBe(false);
+    const jwk = JSON.parse(readFileSync(path, "utf8")) as { d: string; x: string };
+    expect(made.text).toContain(jwk.x);
+    expect(made.text).not.toContain(jwk.d);
+    expect(statSync(path).mode & 0o077).toBe(0);
+    const again = await call("create_key", { path });
+    expect(again.error).toBe(true);
+    expect(again.text).toContain("never overwritten");
+    expect((JSON.parse(readFileSync(path, "utf8")) as { d: string }).d).toBe(jwk.d);
+    await call("open_video", { path: TRAILER });
+    await call("set_manifest", { publisher: "example.org" });
+    await call("add_interaction", docs);
+    const signed = await call("sign", { keyFile: path, kid: "new-1" });
+    expect(signed.error).toBe(false);
+    expect(signed.text).toContain(`Public key: ${jwk.x}`);
+    expect(signed.text).not.toContain(jwk.d);
   }, 120_000);
 
   it("signs nothing when the person declines", async () => {

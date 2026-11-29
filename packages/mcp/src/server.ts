@@ -19,6 +19,7 @@ A usual session:
 Rules that matter:
 - Only put a link in an open_url action if that exact URL is visible in the video or the person gave it to you. Never invent or complete one. Links must be https, and players refuse links outside the publisher's own domain unless the embedding site allows them.
 - A signature says the publisher stands behind every label, link and text. Never sign or register on your own initiative.
+- There are two places to publish: the public registry (register with registry "public", the default) and a registry the publisher runs themselves (give its address). Ask the person which. A publisher must already be known to the registry they choose; if registration is refused, say so rather than trying another.
 - The signing key and the registry token are given as file paths or environment variable names. Never ask the person to paste a key or token into the conversation, and never read those files yourself.`;
 
 const region = z.object({
@@ -211,15 +212,31 @@ export function createServer(session: Session = new Session(), fetcher: typeof f
     {
       title: "Register with a registry",
       description:
-        "Sends the signed envelope and the fingerprint to a registry, so players can find this manifest from the video alone. Only on the person's explicit request. The token is read from a file or from an environment variable of the server; never put it in the conversation.",
+        'Publishes the signed envelope and the fingerprint to a registry, so players can find this manifest from the video alone. Two choices: "public", the project\'s public registry, or the address of a registry the publisher hosts. Only on the person\'s explicit request, and to the registry they named. The token is read from a file or from an environment variable of the server; never put it in the conversation.',
       inputSchema: {
-        registry: z.string().describe("The registry's address, for example https://registry.example"),
+        registry: z.string().optional().describe('"public" (the default) for the public registry, or the address of a self-hosted one, for example https://registry.example'),
         tokenFile: z.string().optional().describe("Path to a file holding the publisher token"),
         tokenEnv: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional().describe("Name of an environment variable holding it; default RIMP_TOKEN"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     },
-    ({ registry, tokenFile, tokenEnv }) => guarded(async () => text(await session.register(registry, { file: tokenFile, env: tokenEnv }, fetcher))),
+    ({ registry, tokenFile, tokenEnv }) => guarded(async () => text(await session.register(registry ?? "public", { file: tokenFile, env: tokenEnv }, fetcher))),
+  );
+
+  server.registerTool(
+    "create_key",
+    {
+      title: "Make a signing key",
+      description:
+        "Makes a new Ed25519 key pair for a publisher who has none. The private key is written to the path given, readable only by its owner, and is never returned; the public key is returned. An existing file is never overwritten. Tell the person to back the file up and keep it private, and that a registry and any site embedding their videos must be given the public key before the key is of use.",
+      inputSchema: { path: z.string().describe("Where to write the private key, for example ~/keys/mydomain.jwk written out in full") },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    ({ path }) =>
+      guarded(async () => {
+        const made = await session.createKey(path);
+        return text(`A new private key was written to ${made.file}. Its public key is ${made.publicKey}`);
+      }),
   );
 
   server.registerTool(

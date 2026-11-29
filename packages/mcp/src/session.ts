@@ -31,6 +31,10 @@ import { LIMITS, type ActionType, type Manifest, type Region } from "@rimp/spec"
 import { parseTrustPolicy, signEnvelope, verifyEnvelope } from "@rimp/trust";
 import { COLOURS, gridFrames, probe, still, type StillOptions, type VideoFile } from "./media.ts";
 
+/** The project's public registry. RIMP_PUBLIC_REGISTRY names another, for testing. */
+export const PUBLIC_REGISTRY = "https://rimp-registry.vercel.app";
+export const publicRegistry = (): string => process.env.RIMP_PUBLIC_REGISTRY ?? PUBLIC_REGISTRY;
+
 /** A problem the assistant or the person can do something about. Its message is safe to show. */
 export class Refusal extends Error {}
 
@@ -342,14 +346,36 @@ export class Session {
     return { summary, publicKey, asked: answer === true };
   }
 
-  /** Sends the signed envelope and fingerprint to a registry. The token is read from a file or an environment variable. */
-  async register(registry: string, token: { file?: string | undefined; env?: string | undefined }, fetcher: typeof fetch = fetch): Promise<{ mediaId: string; revision: number; registry: string }> {
+  /**
+   * Makes a new key pair and writes the private half to a file only its owner
+   * can read. Returns the public half, which is all anyone else needs.
+   */
+  async createKey(path: string): Promise<{ file: string; publicKey: string }> {
+    const full = resolve(path);
+    if (existsSync(full)) throw new Refusal("A file already exists at that path. A key is never overwritten; choose another path.");
+    const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    try {
+      await writeFile(full, JSON.stringify(jwk, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    } catch {
+      throw new Refusal("The key file could not be written there.");
+    }
+    return { file: full, publicKey: jwk.x! };
+  }
+
+  /**
+   * Sends the signed envelope and fingerprint to a registry: the public one,
+   * or one the publisher runs, named by its address. The token is read from a
+   * file or an environment variable.
+   */
+  async register(target: string, token: { file?: string | undefined; env?: string | undefined }, fetcher: typeof fetch = fetch): Promise<{ mediaId: string; revision: number; registry: string }> {
     if (!this.envelope) throw new Refusal("Nothing is signed. Call sign first; any change to the draft after signing means signing again.");
+    const registry = target.trim() === "" || target.trim().toLowerCase() === "public" ? publicRegistry() : target;
     let url: URL;
     try {
       url = new URL(`${registry.trim().replace(/\/+$/, "")}/v1/media`);
     } catch {
-      throw new Refusal("That is not a registry address.");
+      throw new Refusal('That is not a registry address. Give "public" for the public registry, or the address of your own.');
     }
     const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new Refusal("A registry address must begin with https://.");
@@ -380,7 +406,11 @@ export class Session {
       } catch {
         // the status is all there is
       }
-      throw new Refusal(`The registry refused (${response.status})${said ? `: ${said}` : "."}`);
+      const hint =
+        response.status === 401 || response.status === 403
+          ? " A registry accepts a publisher only once it knows their domain and public key, and has issued them a token. On the public registry that is arranged with its operator."
+          : "";
+      throw new Refusal(`The registry refused (${response.status})${said ? `: ${said}` : "."}${hint}`);
     }
     this.registeredWith = url.origin;
     return { mediaId: this.draft.mediaId, revision: this.draft.revision, registry: url.origin };
