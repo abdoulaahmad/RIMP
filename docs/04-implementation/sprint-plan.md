@@ -299,3 +299,21 @@ The project owner supplied Neon's setup steps for project `calm-frog-91798778`. 
 | Demo site | Vercel project `rimp-demo` created and builds locally. Not deployed |
 
 - **Still open:** the demonstration on a deployed registry (blocked by preview protection); the demo site's deployment; reconnecting GitHub deployments; the Preview database's expiry on 2026-12-05.
+
+### Sprint 3, part B, completed (2026-11-28)
+
+On the project owner's go-ahead:
+
+| Item | Result |
+| --- | --- |
+| Demonstration on a deployed registry | Done on the Vercel preview backed by Neon `dev`, reached with `vercel curl` as the project owner. The trailer registered (201; a second attempt got 409). The trimmed copy and the padded copy each returned the trailer alone; the unrelated video returned nothing; the fingerprint came back byte for byte. A resolve request took 0.6 seconds from this machine |
+| Demo site | Deployed to production at https://rimp-demo.vercel.app and checked in Chrome with `apps/demo/e2e/live-check.mjs`: the signed manifest is accepted, one hotspot shows at 4 s and two at 20 s, and the information dialog opens |
+
+Sprint 3 is complete and awaits the project owner's review. Open items carried forward:
+
+- The offsets returned for the trailer tie across neighbours (for the copy trimmed by 3.3 s: 3500, 3000 and 4000 ms). Settling the offset is sprint 4's work.
+- The Preview database (`dev`) expires on 2026-12-05.
+- GitHub deployments are disconnected; deployments are made from this machine.
+- The production registry holds no publishers. The demo publisher and trailer are on `dev` only.
+- GitHub CI has still never run, because of the account's billing lock.
+- Search time has only been seen with 48 descriptors stored.

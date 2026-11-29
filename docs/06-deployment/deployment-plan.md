@@ -4,7 +4,7 @@ Purpose: say how the MVP is released and how a bad release is undone.
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Draft; registry deployed to production on 2026-11-28, demo site not deployed | 0.3 | 2026-11-28 |
+| Draft; registry and demo site deployed to production on 2026-11-28 | 0.4 | 2026-11-28 |
 
 Platform details were checked against Vercel's and Neon's documentation on 2026-11-28 and are recorded in section 1.1.
 
@@ -12,7 +12,7 @@ Platform details were checked against Vercel's and Neon's documentation on 2026-
 
 | Part | Platform | Address |
 | --- | --- | --- |
-| Demo site | Vercel project `rimp-demo`, static | Not deployed yet |
+| Demo site | Vercel project `rimp-demo`, static | https://rimp-demo.vercel.app |
 | Authoring studio | Vercel, static | To be decided |
 | Registry API | Vercel project `rimp-registry`, one function | https://rimp-registry.vercel.app (a subdomain of the publisher's domain once there is one) |
 | Database | Neon project `calm-frog-91798778`, Postgres 18, `us-east-2` | Not public |
