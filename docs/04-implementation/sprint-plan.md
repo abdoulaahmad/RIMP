@@ -4,7 +4,7 @@ Purpose: divide the remaining milestones into sprints, say what each sprint comm
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved; sprint 4 backlog (section 8) approved on 2026-11-28 | 1.4 | 2026-11-28 |
+| Approved; sprint 5 backlog (section 9) approved on 2026-11-28 | 1.6 | 2026-11-28 |
 
 The [development plan](development-plan.md) says what is built and in what order. This document says when, and in what slices. Requirement IDs refer to the [SRS](../02-requirements/srs.md); test IDs to the [test plan](../05-testing/test-plan.md).
 
@@ -425,3 +425,51 @@ At the cut between the first and second buttons (4700 ms in the copy), the first
 - **Seen once:** with the measurement running at the same time, one WebKit fingerprint test failed (a frame further than 31 bits from the reference). It passed three times when rerun by itself. A frame read before the seek had finished is the likely cause; not confirmed.
 - **Not shown:** recovery of a real recording inside a browser; recovery time on a long recording; a video without cross-origin headers.
 - **Carried to sprint 5:** raising the acceptance rate on recordings with motion; the seek-timing question in WebKit; the Preview database.
+
+## 9. Sprint 5 backlog: Recovery, part 2 (M5)
+
+**Status:** approved by the project owner on 2026-11-28, with the recommendations below (decision D21). In progress.
+
+**Goal:** recovery accepts most real copies of a registered video, still never accepts a wrong one, and places hotspot boundaries more tightly.
+
+**Where sprint 4 left it:** 25 of 48 copies of the eight phone recordings accepted, none wrongly; hotspots withheld for 550 ms either side of each boundary.
+
+**Demonstration at review:** the same measurement, on the same 48 copies, before and after. Then one of the phone recordings and its WhatsApp copy, registered locally and recovered in a browser.
+
+### Backlog
+
+| ID | Item | Requirements | Accepted when | Priority |
+| --- | --- | --- | --- | --- |
+| S5-1 | Second look, aligned to the reference: after a first estimate of the offset, read frames from the received video at the instants the reference was sampled, and decide on those | FR-21, FR-22, NFR-1 | On the 48 copies: accepted count reported against the target in point 3; wrong accepts still zero in the cross-checks | Must |
+| S5-2 | Prefer frames at rest: skip a sample when the picture is changing at that instant, and take one nearby that is not | FR-21 | Share of matching frames per copy reported before and after | Must |
+| S5-3 | Fine alignment: after the second look, try small shifts around the estimate and keep the best, to tighten the offset and its uncertainty | NFR-4 | Offset error and stated uncertainty on the accepted copies reported; uncertainty reduced only as far as the measured errors allow | Must |
+| S5-4 | The safety rule holds throughout: no hotspot is shown outside its true interval | FR-4, NFR-4 | On every accepted copy with a known trim, the estimate is within the stated uncertainty | Must |
+| S5-5 | Read a frame only once the seek has truly finished, in every engine | FR-15 | The fingerprint tests pass 20 times in a row in each engine, including under load | Must |
+| S5-6 | A real recording in a real browser: register one phone recording locally and recover its WhatsApp copy and a trimmed copy | NFR-1, NFR-3, NFR-9 | Runs in three engines when the clips are present; recovery time reported | Must |
+| S5-7 | Recovery time: measure the cost of the second look; settle decision D13 | NFR-3, risk R12 | Median time reported per engine; D13 confirmed, or the faster decoder path scheduled | Must |
+| S5-8 | A video whose pixels cannot be read (no cross-origin headers) ends in ordinary playback | FR-24 | A browser test with such a video | Must |
+| S5-9 | Cache of verified manifests and fingerprints on the device, reused offline until expiry or the host's lifetime | FR-25 | A recovered video works with the registry unreachable; it is refused after the lifetime (TC-13) | Should |
+| S5-10 | Fullscreen: hotspots when the video is shown fullscreen | FR-4 | Works when the host makes the player's container fullscreen; the limitation with the browser's own fullscreen button is documented | Should |
+| S5-11 | Preview database that does not expire weekly; re-run of the deployed demonstration | | Preview environment points at it | Should |
+| S5-12 | Specification section 12 completed; architecture section 5 rewritten to match what was built | NFR-11 | Documents match the code | Must |
+
+### Points to settle at planning
+
+1. **Order of work.** Recommendation: the acceptance rate first (S5-1 to S5-4), ahead of the cache and fullscreen, which become "Should". A cache is of little use for videos that are refused.
+2. **The second look.** Recommendation: adopt it. In sprint 2, WhatsApp copies compared on the reference's own instants matched on every frame; in sprint 4, compared at arbitrary instants, only about half did. The cost is roughly twice as many frames read, so recovery may take longer than the 2-second target on slower browsers. That target is a "Should"; correct recognition is a "Must".
+3. **Target for this sprint.** Proposed: at least 40 of the 48 copies accepted, and no wrong accept. This is a target to measure against, not a promise; if the result falls short, the report says by how much and why.
+4. **Thresholds stay uncalibrated.** Eight clips are enough to choose a method and too few to tune numbers. Calibration remains in sprint 7, on the larger corpus with a held-out part.
+5. **Optional, from the project owner:** two or three desktop screen recordings with long still screens, the hard case that the phone recordings do not cover. Without them that case stays untested until sprint 7.
+
+### Risks to this sprint
+
+| Risk | Response |
+| --- | --- |
+| The second look does not raise acceptance as expected, because motion defeats matching even at the right instant | S5-2 addresses motion directly; if both fall short, report it and consider audio fingerprints, the fallback held since the spike |
+| A first estimate too poor to align the second look | Use the best few candidate offsets, not only the first |
+| Tightening the uncertainty lets a hotspot show on the wrong side of a boundary | S5-4: uncertainty is reduced only as far as measured errors allow |
+| Recovery time grows past what viewers accept | S5-7 measures it; the faster decoder path is the fallback |
+
+### Out of scope for this sprint
+
+Calibration against a corpus, hard negatives, audio fingerprints, cropped or sped-up video, and the authoring studio.

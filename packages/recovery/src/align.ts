@@ -71,6 +71,64 @@ interface Point {
   bits: number;
 }
 
+/**
+ * The few offsets that best explain the samples, whether or not any of them
+ * would be accepted. Used to decide where to take a second, aligned look.
+ * Offsets closer together than `apartMs` count as one.
+ */
+export function rankOffsets(
+  samples: readonly Pick<Descriptor, "hash" | "timeMs">[],
+  reference: readonly Descriptor[],
+  count = 3,
+  apartMs = 1000,
+  options: Partial<AlignOptions> = {},
+): { offsetMs: number; support: number; cost: number }[] {
+  const points = scan(samples, reference, { ...DEFAULT_ALIGN, ...options }).filter((p) => p.support > 0).sort((a, b) => a.cost - b.cost);
+  const chosen: Point[] = [];
+  for (const p of points) {
+    if (chosen.length >= count) break;
+    if (chosen.every((c) => Math.abs(c.offset - p.offset) >= apartMs)) chosen.push(p);
+  }
+  return chosen.map((p) => ({ offsetMs: p.offset, support: p.support, cost: p.cost }));
+}
+
+function scan(samples: readonly Pick<Descriptor, "hash" | "timeMs">[], reference: readonly Descriptor[], o: AlignOptions): Point[] {
+  if (samples.length === 0 || reference.length === 0) return [];
+  const distance = samples.map((s) => reference.map((r) => hammingDistance(s.hash, r.hash)));
+  const refTimes = reference.map((r) => r.timeMs);
+  const first = refTimes[0]!;
+  const last = refTimes[refTimes.length - 1]!;
+  const sampleTimes = samples.map((s) => s.timeMs);
+  const points: Point[] = [];
+  const from = Math.floor((first - Math.max(...sampleTimes)) / o.stepMs) * o.stepMs;
+  const to = Math.ceil((last - Math.min(...sampleTimes)) / o.stepMs) * o.stepMs;
+  for (let offset = from; offset <= to; offset += o.stepMs) {
+    let support = 0;
+    let overlap = 0;
+    let bits = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const target = sampleTimes[i]! + offset;
+      if (target < first - o.reachMs || target > last + o.reachMs) continue;
+      overlap++;
+      let lo = 0;
+      let hi = refTimes.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (refTimes[mid]! < target) lo = mid + 1;
+        else hi = mid;
+      }
+      const j = lo > 0 && Math.abs(refTimes[lo - 1]! - target) <= Math.abs(refTimes[lo]! - target) ? lo - 1 : lo;
+      const d = Math.abs(refTimes[j]! - target) <= o.reachMs ? distance[i]![j]! : Infinity;
+      if (d <= o.matchBits) {
+        support++;
+        bits += d;
+      }
+    }
+    points.push({ offset, cost: (bits + (samples.length - support) * o.missBits) / samples.length, support, overlap, bits });
+  }
+  return points;
+}
+
 export function estimateOffset(
   samples: readonly Pick<Descriptor, "hash" | "timeMs">[],
   reference: readonly Descriptor[],
