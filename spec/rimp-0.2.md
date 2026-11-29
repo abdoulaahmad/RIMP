@@ -256,7 +256,7 @@ The box SHOULD be exact to the pixel. Measured on a synthetic screen, a box wron
 
 ### 10.3 Sampling
 
-- **Reference fingerprint (publisher).** One descriptor every 500 ms from time 0, at the frame displayed at that time. A publisher MAY add descriptors at other times, for example just after a scene change.
+- **Reference fingerprint (publisher).** One descriptor every 500 ms from time 0, at the frame displayed at that time: the last frame whose presentation time is at or before it. A tool that instead takes the frame nearest each instant samples up to 250 ms late, which was measured to cost about a fifth of otherwise accepted matches. A publisher MAY add descriptors at other times, for example just after a scene change.
 - **Query (player).** Any frames; the reference implementation takes 12 spread evenly.
 - Descriptors with quality below 50 are discarded. A publishing tool SHOULD report the share of the 500 ms grid left without a descriptor.
 
@@ -387,15 +387,23 @@ A match is refused when:
 
 These numbers are starting values. They have not been calibrated against a corpus and are expected to change.
 
-### 12.4 Using a recovered manifest
+### 12.4 A second look
+
+A frame caught while the picture is moving, as during scrolling, usually matches nothing, even when taken at exactly the right instant: a copy's frames do not line up with the original's to the frame, and one frame's difference is enough. When a verified candidate matches some of the first samples but too few to be accepted, a player SHOULD take a second set of samples restricted to frames **at rest**, and repeat section 12.3 with those.
+
+A frame is at rest when the frame 250 ms later is within 8 bits of it. Its sample time is the middle of that quarter second. The second set is compared only with fingerprints already fetched and verified; nothing more is sent to a registry. The acceptance rule is unchanged.
+
+Measured on 48 copies of eight phone recordings: the first set alone accepted 31, the second set a further 12, and no copy was accepted against another recording's fingerprint in 455 trials.
+
+### 12.5 Using a recovered manifest
 
 - **Time.** An interaction is active when received time plus the offset lies in its interval, after the interval has been shortened at both ends by the uncertainty. An interaction whose interval shrinks to nothing is not shown. A hotspot is therefore never presented over a moment it was not authored for, at the cost of appearing slightly late and leaving slightly early.
 - **Position.** Regions are fractions of the picture. When the received frame has black bars, the picture is the content box found in step 1, and regions are placed within it.
 - **Seek.** A `seek` target is a reference time; the player moves to that time minus the offset, and not before the start of the received video.
 
-### 12.5 Not yet specified
+### 12.6 Not yet specified
 
-Alignment finer than the 500 ms sampling grid, choosing frames at rest, and caching recovered manifests on the device are planned and not yet part of this specification.
+Alignment finer than the 500 ms sampling grid and caching recovered manifests on the device are planned and not yet part of this specification.
 
 ## 13. Conformance
 
@@ -430,4 +438,5 @@ Fixtures for sections 5 to 8 (envelopes, policies, link and clipboard cases) do 
 | 0.2 draft, 2026-11-28 | First standalone specification: manifest, actions, envelope, trust, action rules, revisions, presentation. Supersedes the whitepaper draft 0.1 for these topics. |
 | 0.2 draft, 2026-11-28 | Section 10 added: fingerprint computation, block format and binding. |
 | 0.2 draft, 2026-11-28 | Section 12 added: recovery. |
+| 0.2 draft, 2026-11-28 | Section 12.4 added: a second look at frames at rest. Section 10.3 states which frame a sampling instant means. |
 | 0.2 draft, 2026-11-28 | Section 11 added: registry interface. In section 8.4, a valid newer revision now takes precedence over a report that the held one is revoked. |

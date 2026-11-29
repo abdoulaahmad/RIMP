@@ -473,3 +473,44 @@ At the cut between the first and second buttons (4700 ms in the copy), the first
 ### Out of scope for this sprint
 
 Calibration against a corpus, hard negatives, audio fingerprints, cropped or sped-up video, and the authoring studio.
+
+### Sprint 5 (2026-11-28): Recovery, part 2 (M5)
+
+Awaiting the project owner's review. The acceptance target was met; three "Must" items were not done as planned and are listed plainly below.
+
+**The measurement, before and after**, on the same 48 copies of the eight phone recordings:
+
+| | End of sprint 4 | Tool fixed | With the second look |
+| --- | --- | --- | --- |
+| Accepted | 25 | 31 | 43 (31 first look, 12 second) |
+| Wrongly accepted | 0 of 336 trials | 0 | 0 of 455 trials |
+| Worst offset error on accepted copies | 525 ms | 275 ms | 375 ms |
+| Accepted copies outside their stated uncertainty | 5 | 0 | 0 |
+
+The target was 40. The five copies still refused are four of one recording (`YouTube__setting`) and one of another (`quran__scroll`); each scrolls so much that only five frames at rest were found, one short of the six required.
+
+**Real recordings in real browsers** (two recordings, a WhatsApp copy and a trimmed copy of each, against a local registry): all 12 runs across three engines recovered the right recording at the right offset.
+
+| Time to recover | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Little motion, first look enough | 2.7 to 4.3 s | 5.3 to 7.2 s | 2.1 to 3.4 s |
+| Scrolling throughout, second look needed | 15.6 to 31.8 s | 19.8 to 29.4 s | 3.8 to 12.8 s |
+
+| Item | Result |
+| --- | --- |
+| S5-1 Second look aligned to the reference's instants | **Not built as planned.** An experiment showed that on fast scrolling, frames taken at exactly the reference's instants still fail to match, because one frame's difference is enough. The effort went into S5-2 instead |
+| S5-2 Frames at rest | Done, as a second look used when the first is not enough. Among frames at rest, nearly every one matches |
+| S5-3 Fine alignment | **Not done.** The stated uncertainty stays at 550 ms, so hotspots still appear late and leave early by that much |
+| S5-4 Safety rule | Holds on everything measured: every accepted copy's offset is within its stated uncertainty |
+| S5-5 Wait for the frame after a seek | Done. The fingerprint test then passed 10 times in a row in WebKit and in Chrome. Not run 20 times, not in Firefox, and not under load |
+| S5-6 Real recording in a real browser | Done; runs where the recordings and the demo key exist, and is skipped elsewhere |
+| S5-7 Recovery time | Measured, above. **The 2-second target is missed on real recordings**, badly when the second look runs. Decision D13 (reading frames by seeking a hidden video element) is not adequate for real recordings; the faster decoder path is needed and is not yet scheduled |
+| S5-8 Unreadable video | Done in Chrome only. In Firefox and WebKit the test tool's stand-in response was readable by the page, so the case could not be set up |
+| S5-9 Cache | Not done |
+| S5-10 Fullscreen | Not done |
+| S5-11 Preview database | Not done; it expires on 2026-12-05 |
+| S5-12 Specification | Section 12.4 added; architecture section 5 carries a note and was not rewritten |
+
+- **A fault in the measurement tool, found and fixed.** Its reference frames were taken with FFmpeg's default rounding, which returns a frame up to a quarter second after each sampling instant. This made sprint 4's figures on real recordings worse than the method deserved, and made the demo trailer's fingerprint slightly late. The trailer was fingerprinted again under a new media ID and registered on the production registry; the earlier one was revoked. Fingerprints made in the browser were never affected.
+- **Tests:** 367 unit tests; in the last full run, 115 of 117 browser tests passed across three engines, the two failures being the S5-8 case in Firefox and WebKit described above, now skipped there.
+- **Carried forward:** fine alignment; the faster decoder path; the cache; fullscreen; the Preview database; desktop recordings with long still screens, which remain untested.

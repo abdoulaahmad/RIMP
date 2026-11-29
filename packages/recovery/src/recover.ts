@@ -44,6 +44,9 @@ export type RecoveryResult =
       offsetMs: number;
       uncertaintyMs: number;
       support: number;
+      /** Frames compared in the look that decided it, and which look that was. */
+      samples: number;
+      look: "first" | "second";
       candidates: CandidateReport[];
     }
   | { ok: false; reason: RecoveryFailure; candidates: CandidateReport[] };
@@ -57,6 +60,13 @@ export interface RecoverOptions {
   clientFor?: (registry: string) => RegistryClient;
   /** Most candidates examined per registry. */
   maxCandidates?: number;
+  /**
+   * A second set of frames, taken more carefully (frames at rest), for when a
+   * verified candidate's fingerprint does not match enough of the first set.
+   * Called at most once. Nothing more is sent to any registry: the second set
+   * is compared only with fingerprints already fetched and verified.
+   */
+  secondLook?: () => Promise<readonly Pick<Descriptor, "hash" | "timeMs">[]>;
 }
 
 export async function recover(
@@ -76,6 +86,7 @@ export async function recover(
   if (registries.size === 0) return fail("no_registry");
 
   const accepted: Extract<RecoveryResult, { ok: true }>[] = [];
+  let second: Promise<readonly Pick<Descriptor, "hash" | "timeMs">[]> | undefined;
   let asked = 0;
   let offered = 0;
 
@@ -127,7 +138,20 @@ export async function recover(
           report("fingerprint_mismatch");
           continue;
         }
-        const aligned = estimateOffset(samples, records, options.align);
+        let aligned = estimateOffset(samples, records, options.align);
+        let look: "first" | "second" = "first";
+        let compared = samples.length;
+        if (!aligned.ok && aligned.reason !== "no_match" && options.secondLook) {
+          // Some frames matched this signed fingerprint, not enough to be sure. Look again, more carefully.
+          second ??= options.secondLook().catch(() => []);
+          const again = await second;
+          const retry = estimateOffset(again, records, options.align);
+          if (retry.ok) {
+            aligned = retry;
+            look = "second";
+            compared = again.length;
+          }
+        }
         if (!aligned.ok) {
           report(aligned.reason, aligned.support);
           continue;
@@ -141,6 +165,8 @@ export async function recover(
           offsetMs: aligned.offsetMs,
           uncertaintyMs: aligned.uncertaintyMs,
           support: aligned.support,
+          samples: compared,
+          look,
           candidates: reports,
         });
       } catch {

@@ -99,7 +99,7 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D13. The player samples frames with a hidden second video element
 
-- **Date:** 2026-11-28 (design review). **Status:** provisional. Sprint 2 measured 22 to 95 ms per frame on the demo trailer in three browser engines, so 12 samples take 0.3 to 1.1 seconds. Long recordings with sparse keyframes have not been measured; the decision is confirmed or changed in sprint 4.
+- **Date:** 2026-11-28 (design review). **Status:** under review. It is fast on the small demo trailer (0.3 to 1.6 seconds) and too slow on real phone recordings at 1080 by 2424: 2 to 7 seconds for twelve frames, and 4 to 32 seconds when a second look is needed (sprint 5). A decoder path that does not seek for each frame is needed for real recordings. Not yet scheduled.
 - **Decision:** a hidden, muted video element on the same source seeks to sample points; the studio uses the same sampler.
 - **Why:** it works in all three target browsers with no demuxer and does not disturb the visible playback.
 - **Alternatives:** capturing frames during normal playback (recovery would wait on viewing time); WebCodecs with a demuxer (faster, more code, held as the fallback).

@@ -75,6 +75,10 @@ export async function openFrameGrabber(src: string, doc: Document = document): P
         video.currentTime = target;
         await seeked;
       }
+      // "seeked" can arrive before the frame at the new position is ready to
+      // draw; drawing then would copy the previous frame. Wait until the
+      // element says it has data for the current position.
+      if (video.readyState < 2) await once(video, "canplay", "error", SEEK_TIMEOUT_MS);
       // Drawn at the video's own size: no scaling is left to the browser.
       context.drawImage(video, 0, 0, width, height);
       return lumaFrame(context.getImageData(0, 0, width, height).data, width, height);
@@ -184,6 +188,48 @@ export interface SampleResult {
   descriptors: Descriptor[];
   box: ContentBox;
   timing: { frames: number; totalMs: number };
+}
+
+/** Two frames this far apart or closer, in bits, are taken to show a picture at rest. */
+export const REST_BITS = 8;
+const REST_WINDOW_MS = 250;
+
+/**
+ * A second, more careful sample: only frames at rest, where the picture a
+ * quarter of a second later is nearly the same. A frame caught while the
+ * picture scrolls matches nothing, even at exactly the right instant, because
+ * a copy's frames do not line up with the original's to the frame.
+ *
+ * Costs two frame reads per place looked at, so it is used only when the
+ * first sample was not enough.
+ */
+export async function sampleAtRest(
+  grabber: FrameGrabber,
+  box: ContentBox | null,
+  options: { places?: number; want?: number; minQuality?: number } = {},
+): Promise<SampleResult> {
+  const started = performance.now();
+  const places = options.places ?? 24;
+  const want = options.want ?? 12;
+  const minQuality = options.minQuality ?? DEFAULT_MIN_QUALITY;
+  const descriptors: Descriptor[] = [];
+  let frames = 0;
+  for (let i = 0; i < places && descriptors.length < want; i++) {
+    const base = Math.floor(((i + 0.5) * grabber.durationMs) / places);
+    for (const shift of [0, 400]) {
+      const t = base + shift;
+      if (t + REST_WINDOW_MS > grabber.durationMs - 50) continue;
+      const first = describeFrame(await grabber.grab(t), box);
+      const later = describeFrame(await grabber.grab(t + REST_WINDOW_MS), box);
+      frames += 2;
+      if (first.quality >= minQuality && hammingDistance(first.hash, later.hash) <= REST_BITS) {
+        // Timed at the middle of the stretch seen to be still.
+        descriptors.push({ hash: first.hash, quality: first.quality, timeMs: t + REST_WINDOW_MS / 2 });
+        break;
+      }
+    }
+  }
+  return { descriptors, box: box ?? { left: 0, top: 0, right: grabber.width, bottom: grabber.height }, timing: { frames, totalMs: performance.now() - started } };
 }
 
 /** Describe a handful of frames from a received video. Used by the player for recovery. */

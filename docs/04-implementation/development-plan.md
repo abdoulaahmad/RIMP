@@ -30,7 +30,7 @@ Durations are estimates for one developer and are the least certain part of this
 | M2 | Built 2026-11-28 as sprint 1; awaiting the project owner's review. 208 unit tests; 16 browser tests passing in each of Chrome, Firefox and WebKit. The newer-revision and revocation lookup (part of FR-13) waits for the registry. |
 | M3 | Built 2026-11-28 as sprint 2; awaiting the project owner's review. PDQ matches the reference bit for bit; WhatsApp copies of the eight spike clips match on every frame. Results are in the sprint plan. |
 | M4 | Built and deployed 2026-11-28 in sprint 3 (registry at rimp-registry.vercel.app, empty; demonstration run on a preview). Part A: the registry runs and is tested locally, including from browsers across origins. The same code has run against the project's Neon database on a `dev` branch. Not deployed; deployment waits for the Vercel projects. |
-| M5 | Part 1 built 2026-11-28 in sprint 4: recovery works end to end and is live on the demo site. On real phone recordings about half of copies are refused for too few matching frames; none is wrongly accepted. Part 2 is sprint 5. |
+| M5 | Part 1 built 2026-11-28 in sprint 4: recovery works end to end and is live on the demo site. Part 2 (sprint 5): 43 of 48 copies of the eight phone recordings are accepted, none wrongly; real recordings recover in real browsers but take 2 to 32 seconds, far over the 2-second target. Fine alignment, the cache and fullscreen are not done. |
 | M6 to M7 | Not started. |
 
 ## 2. Order and dependencies

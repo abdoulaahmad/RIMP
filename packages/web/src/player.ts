@@ -29,7 +29,7 @@ import {
   type RevisionStore,
   type TrustPolicy,
 } from "@rimp/trust";
-import { openFrameGrabber, sampleVideo, type ContentBox } from "@rimp/fingerprint";
+import { openFrameGrabber, sampleAtRest, sampleVideo, type ContentBox } from "@rimp/fingerprint";
 import { createRegistryClient, recover, registryUpdateSource, type AlignOptions } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
@@ -98,9 +98,11 @@ export interface RecoveredPlacement {
   offsetMs: number;
   /** Each hotspot's interval is shortened by this much at both ends. */
   uncertaintyMs: number;
-  /** Samples that matched the signed fingerprint, of those taken. */
+  /** Frames that matched the signed fingerprint, of those compared. */
   support: number;
   samples: number;
+  /** "second" when the first set of frames was not enough and frames at rest were used. */
+  look: "first" | "second";
   /** Time spent sampling frames, and in total, in milliseconds. */
   timing: { sampleMs: number; totalMs: number };
 }
@@ -243,18 +245,26 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
   // A second, hidden element reads the frames; the one the viewer watches is not touched.
   const grabber = await openFrameGrabber(src, video.ownerDocument);
   let sampled;
+  let result;
+  let sampleMs = 0;
   try {
     sampled = await sampleVideo(grabber, settings.samples ?? 12);
+    sampleMs = performance.now() - started;
+    const box = sampled.box;
+    result = await recover(sampled.descriptors, policy, {
+      ...(options.fetch ? { fetch: options.fetch } : {}),
+      ...(settings.consent ? { consent: settings.consent } : {}),
+      ...(settings.align ? { align: settings.align } : {}),
+      secondLook: async () => {
+        const t = performance.now();
+        const rest = await sampleAtRest(grabber, box);
+        sampleMs += performance.now() - t;
+        return rest.descriptors;
+      },
+    });
   } finally {
     grabber.close();
   }
-  const sampleMs = performance.now() - started;
-
-  const result = await recover(sampled.descriptors, policy, {
-    ...(options.fetch ? { fetch: options.fetch } : {}),
-    ...(settings.consent ? { consent: settings.consent } : {}),
-    ...(settings.align ? { align: settings.align } : {}),
-  });
   if (!result.ok) return { ok: false, reason: REASONS[result.reason] ?? result.reason };
 
   const store = options.revisions ?? indexedDbRevisionStore();
@@ -272,7 +282,8 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
       offsetMs: result.offsetMs,
       uncertaintyMs: result.uncertaintyMs,
       support: result.support,
-      samples: sampled.descriptors.length,
+      samples: result.samples,
+      look: result.look,
       timing: { sampleMs, totalMs: performance.now() - started },
     },
     picture: { box: sampled.box, frameWidth: grabber.width, frameHeight: grabber.height },

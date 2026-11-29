@@ -49,6 +49,7 @@ describe("recover (FR-20 to FR-22, FR-24)", () => {
     expect(Math.abs(r.offsetMs - 3300)).toBeLessThanOrEqual(r.uncertaintyMs);
     expect(r.support).toBe(12);
     expect(r.candidates).toEqual([{ registry: ORIGIN, mediaId: ID, outcome: "accepted", support: 12 }]);
+    expect(r).toMatchObject({ look: "first", samples: 12 });
   });
 
   it("contacts only the listed registry and sends only descriptors (NFR-6, ST-10)", async () => {
@@ -143,6 +144,31 @@ describe("recover (FR-20 to FR-22, FR-24)", () => {
   it("does not use a revision the registry reports as revoked", async () => {
     await w.call(`/v1/manifests/${MEDIA}/1/revoke`, { method: "POST", headers: { authorization: `Bearer ${w.token}` } });
     expect(await recover(samplesOf(1), policy, { fetch: fetcher })).toMatchObject({ ok: false, reason: "not_found" });
+  });
+
+  it("takes a second, more careful look when the first matches only partly, without asking the registry again", async () => {
+    // Half the first frames were caught in motion and match nothing.
+    const blurred = samplesOf(1, 3300).map((s, i) => (i % 2 ? { ...s, hash: hashFor(90000 + i) } : s));
+    const without = await recover(blurred, policy, { fetch: fetcher });
+    expect(without).toMatchObject({ ok: false, reason: "not_verified" });
+    expect(without.candidates[0]).toMatchObject({ outcome: "too_few_matches", support: 6 });
+
+    requests = [];
+    let looks = 0;
+    const r = await recover(blurred, policy, { fetch: fetcher, secondLook: async () => (looks++, samplesOf(1, 3300)) });
+    expect(r).toMatchObject({ ok: true, look: "second", support: 12, samples: 12 });
+    expect(looks).toBe(1);
+    expect(requests.length).toBe(3); // the same three requests as before; the second look sent nothing
+  });
+
+  it("does not take a second look for a video that matches nothing, and survives a second look that fails", async () => {
+    let looks = 0;
+    const lying: RegistryClient = { ...client(), resolve: async () => [{ mediaId: ID, publisher: "example.org", latestRevision: 1, anchors: [{ t: 0, refT: 0, distance: 0 }] }] };
+    await recover(samplesOf(55), policy, { clientFor: () => lying, secondLook: async () => (looks++, samplesOf(1)) });
+    expect(looks).toBe(0);
+    const blurred = samplesOf(1).map((s, i) => (i % 2 ? { ...s, hash: hashFor(90000 + i) } : s));
+    const r = await recover(blurred, policy, { fetch: fetcher, secondLook: async () => { throw new Error("cannot read frames"); } });
+    expect(r).toMatchObject({ ok: false, reason: "not_verified" });
   });
 
   it("needs at least six samples", async () => {

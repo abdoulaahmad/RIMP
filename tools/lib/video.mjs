@@ -35,7 +35,10 @@ export function probe(file) {
 
 /** Yields { timeMs, rgb } for frames sampled at a fixed rate from the start, at the video's own size. */
 export async function* frames(file, { width, height }, intervalMs = 500) {
-  const args = ["-v", "error", "-i", file, "-vf", `fps=${1000 / intervalMs}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"];
+  // round=up gives, for each sampling instant, the frame on screen at that instant
+  // (the last one at or before it). FFmpeg's default rounds to the nearest instant,
+  // which hands back a frame from up to half an interval later.
+  const args = ["-v", "error", "-i", file, "-vf", `fps=${1000 / intervalMs}:round=up`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"];
   const child = spawn(ffmpegPath(), args, { stdio: ["ignore", "pipe", "inherit"] });
   const size = width * height * 3;
   let buffer = Buffer.alloc(0);
