@@ -14,8 +14,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "npm run test:e2e -w @rimp/demo",
+    "test:e2e": "npm run test:e2e -w @rimp/demo && npm run test:e2e -w @rimp/studio",
     "dev": "npm run dev -w @rimp/demo",
+    "dev:studio": "npm run dev -w @rimp/studio",
     "build": "npm run build -w @rimp/demo",
     "check": "npm run typecheck && npm run lint && npm run test"
   },

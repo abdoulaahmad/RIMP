@@ -17,3 +17,4 @@ keys/
 services/registry/dist/
 .vercel
 *.tsbuildinfo
+.e2e/

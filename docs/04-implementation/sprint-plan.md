@@ -612,7 +612,7 @@ Awaiting the project owner's review. All four items were met.
 
 ## 12. Sprint 7 backlog: Authoring studio (M6)
 
-**Status:** draft for the project owner's approval. No studio code is written before that.
+**Status:** approved by the project owner on 2026-11-29, including Vue (point 1).
 
 **Goal:** a publisher can take a video file, mark what is clickable, and end with a signed, registered manifest that plays in the demo and can be recovered from a stripped copy, without editing JSON by hand or using the command-line tools (FR-33 to FR-35).
 
@@ -654,3 +654,33 @@ Awaiting the project owner's review. All four items were met.
 ### Out of scope for this sprint
 
 Accounts and sign-up, several people editing at once, regions that move with the picture, undo history, phone layouts, and the decoder path for faster recovery.
+
+### Sprint 7 (2026-11-29): Authoring studio (M6)
+
+Awaiting the project owner's review. The goal was met: the trailer was authored from nothing but its video file, signed, registered, and recovered by a player from a stripped, trimmed, shrunken copy, with no JSON edited and no command-line tool used. Shown by a browser test in Chrome, Firefox and WebKit.
+
+| Item | Result |
+| --- | --- |
+| S7-1 Static site | Done. `apps/studio`, Vue 3 written as render functions (decision D24). 132 kB of script, 49 kB compressed |
+| S7-2 Open a video; never uploaded | Done. The test watches every request the page makes: none leaves the site until registration, and that one is under 20 kB |
+| S7-3 Draw, move, resize regions | Done. Within one pixel of the stored fractions at two window sizes; stops at the picture's edge |
+| S7-4 Intervals from the video's position or typed | Done |
+| S7-5 Forms for the four actions, checked by the player's validator | Done. The fault is shown under the field and flagged in the list; signing is disabled until it is fixed. The validator reports one fault at a time, so the studio shows one at a time |
+| S7-6 Manifest settings | Done |
+| S7-7 Preview with the real player | Done. The preview tab runs `attachRimp` on the draft |
+| S7-8 Fingerprint in the browser | Done, with progress, cancel, coverage and discarded frames. The 24-second trailer takes about 2 seconds |
+| S7-9 Sign with a key read from a file | Done. Imported as a key that cannot be exported; the result is verified as a player would before it is shown. The test finds the key's secret in no request and in none of the page's storage |
+| S7-10 Register | Done. Token typed in, held in memory, sent in the one request |
+| S7-11 Export files | Done: manifest, envelope, fingerprint |
+| S7-12 Open and publish the next revision | Done. Opening an envelope sets the next revision; the registry then reports revision 2. Editing after signing discards the signature |
+| S7-13 Trust policy entry for a host | Done; the test recovers using the key taken from it |
+| S7-14 Generate a key pair | Done: saved to a file, not kept. **Not covered by a test** |
+| S7-15 Deploy | Not done; awaits the project owner's word. The production registry would need the studio's address in `STUDIO_ORIGINS` before it accepts registrations from it |
+
+- **Page protection.** The page allows only its own scripts and no script evaluation, by a policy in the page and again in the response headers for deployment. Styles are allowed inline, because the player adds its own style element.
+- **Tests:** 21 unit tests of the studio's model and 6 browser tests, run in three engines.
+- **A bug found by a test:** IDs made from labels with accented letters came out broken ("Über" gave "u-ber"). Fixed.
+
+**Found on the way: the same video registered twice cannot be recovered.** A new manifest gets a new media ID. If a publisher authors the same video again from scratch and registers it, the registry holds two entries with the same fingerprint, and a player rightly refuses to choose ("more than one registered video fits this one"). The tests hit this and now revoke what they register. For a publisher the way out today is to revoke the old entry or to open the old envelope and publish a new revision. The studio does not yet warn before registering a video the registry already knows. This needs a decision: warn in the studio, refuse in the registry, or have players prefer the newest.
+
+- **Not done:** undo; keyboard-only drawing of a region (a region can be selected and its fields edited by keyboard, but drawing needs a pointer); checking the studio with a screen reader; fingerprinting speed on a long video was not measured; a fingerprint made in one browser and recovered in another was not tested here (risk R5).

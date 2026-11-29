@@ -6,6 +6,8 @@
 // STUDIO_ORIGINS  comma-separated origins allowed to register from a browser
 // REGISTRY_SEED_DEMO=1   add the demo publisher, its public key from the demo's
 //                        trust policy, and the token in REGISTRY_DEV_TOKEN
+// REGISTRY_SEED_FILE     a JSON file listing publishers to add:
+//                        [{ "domain", "kid", "publicKey", "token" }]
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import * as admin from "../src/admin.ts";
@@ -25,6 +27,16 @@ if (process.env.REGISTRY_SEED_DEMO === "1") {
       if (known.length === 0) await admin.addKey(db, domain, key.kid, key.publicKey);
     }
     if (process.env.REGISTRY_DEV_TOKEN) await admin.addToken(db, domain, process.env.REGISTRY_DEV_TOKEN);
+  }
+}
+
+if (process.env.REGISTRY_SEED_FILE) {
+  const seeds = JSON.parse(readFileSync(process.env.REGISTRY_SEED_FILE, "utf8")) as { domain: string; kid: string; publicKey: string; token: string }[];
+  for (const seed of seeds) {
+    await admin.addPublisher(db, seed.domain);
+    const known = await db.query("SELECT 1 FROM publisher_keys WHERE publisher_id = $1 AND kid = $2", [seed.domain, seed.kid]);
+    if (known.length === 0) await admin.addKey(db, seed.domain, seed.kid, seed.publicKey);
+    await admin.addToken(db, seed.domain, seed.token);
   }
 }
 

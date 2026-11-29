@@ -17,5 +17,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["packages/*/src", "packages/*/test", "services/*/src", "services/*/test", "services/*/scripts", "apps/*/src", "apps/*/e2e", "apps/*/*.ts", "*.ts"]
+  "include": ["packages/*/src", "packages/*/test", "services/*/src", "services/*/test", "services/*/scripts", "apps/*/src", "apps/*/e2e", "apps/*/test", "apps/*/*.ts", "*.ts"]
 }

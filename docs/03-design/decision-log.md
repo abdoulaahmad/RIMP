@@ -184,3 +184,10 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 - **Fine alignment:** by bounding the offset at changes of scene and intersecting the bounds (specification section 12.5). No change to the fingerprint format. It needs two agreeing changes, runs after hotspots are shown, and can only narrow.
 - **Allowance of 100 ms** per bound, not 50: at 50, two copies at 15 frames per second sat exactly on the edge of their stated uncertainty.
 - **Found on the way:** the "true" offsets used since sprint 4 for trimmed copies were wrong by up to 278 ms, because these recordings have gaps between frames and a trimmed copy starts at the next frame. And browsers disagree about such a copy's timeline. Both are recorded in the sprint record.
+
+## D24. The studio is built with Vue, written as render functions
+
+- **Date:** 2026-11-29. **Status:** Vue approved by the project owner with the sprint 7 backlog; the render-function form is the engineer's choice within it.
+- **Decision:** `apps/studio` uses Vue 3. Components are plain TypeScript files that build their output with Vue's `h()` function, not single-file `.vue` components.
+- **Why:** the studio handles a private key, so its page forbids script evaluation by content security policy; Vue templates compiled in the browser need that evaluation. Compiling `.vue` files at build time avoids it too, but adds a compiler plugin, a second type checker and a lint plugin to a toolchain that is otherwise one compiler and one linter. Render functions need none of these and are checked by the same `tsc` as everything else.
+- **Cost:** the components read less like HTML. Acceptable for an app of this size; revisit if the studio grows.
