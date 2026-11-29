@@ -43,6 +43,7 @@ npx vercel build --prod                            # omit --prod for a preview
 npx vercel deploy --prebuilt --prod                # omit --prod for a preview
 ```
 
+- A third project, `rimp-studio` (root `apps/studio`, https://rimp-studio.vercel.app), was added on 2026-11-29 and is deployed the same way. The registry's Production `STUDIO_ORIGINS` names it.
 - Automatic deployments from GitHub are disconnected for both projects. Before reconnecting, each project's Root Directory must be set in Vercel, and the build must be shown to work there without a local prebuild.
 
 Known wrinkle: the local build prints a warning about the rewrite's destination pattern. Routing works; the pattern should be tidied.

@@ -916,3 +916,13 @@ The project owner made a video interactive with the authoring tools, recovered i
 - **Also added:** a card on the demo's recovery page for choosing a video file of one's own; the permission question now scrolls into view, after the project owner was left looking at "Looking at the video…" while the question waited out of sight at the top of the page.
 - **Tests moved off the developer's ports.** The browser tests now start their own demo, studio and registry on ports of their own, so they neither read nor write the servers a person is using.
 - **Tests:** 425 unit tests; 117 demo and 18 studio browser tests across three engines, all passing in full runs after the last change. The new recovery-page card has no automated test.
+
+### Deployments on 2026-11-29
+
+Ordered by the project owner ("push and deploy to production", then "deploy the studio too").
+
+- **Demo:** redeployed to `https://rimp-demo.vercel.app` with the tuned values, the placement fix and the choose-your-own-file card. Live check passed.
+- **Studio (S7-15):** deployed for the first time, as a third Vercel project `rimp-studio`, at `https://rimp-studio.vercel.app`. It is served with the content security policy and other headers from its `vercel.json`; these were read back from the live site.
+- **Registry:** `STUDIO_ORIGINS` set to `https://rimp-studio.vercel.app` for Production, and the registry redeployed to pick it up. Read back from the live registry: it now allows registration requests from that address and from no other. The live check passed again afterwards.
+- **Not checked on the live sites:** signing and registering from the deployed studio against production. Doing so would write to the production registry, and was not ordered.
+- A studio running on a developer's own machine (`localhost:5174`) is still not accepted by the production registry; only the deployed one is.
