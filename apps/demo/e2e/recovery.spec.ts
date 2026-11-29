@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 
 // A browser given only a stripped copy: no manifest, no file name, no metadata.
@@ -13,7 +15,7 @@ interface Outcome {
     state: string;
     reason?: string;
     manifest?: { mediaId: string };
-    recovered?: { offsetMs: number; uncertaintyMs: number; support: number; samples: number; timing: { sampleMs: number; totalMs: number } };
+    recovered?: { offsetMs: number; uncertaintyMs: number; support: number; samples: number; method: string; timing: { sampleMs: number; totalMs: number } };
   };
   asked: string[];
 }
@@ -94,7 +96,7 @@ test("a trimmed, shrunken copy with no manifest recovers its hotspots at the rig
     }
   }
   console.log(
-    `[measure] ${browserName} recovery: offset ${r.offsetMs} ms (true 3300), uncertainty ±${r.uncertaintyMs} ms, ${r.support}/${r.samples} samples; ` +
+    `[measure] ${browserName} recovery by ${r.method}: offset ${r.offsetMs} ms (true 3300), uncertainty ±${r.uncertaintyMs} ms, ${r.support}/${r.samples} samples; ` +
       `sampling ${Math.round(r.timing.sampleMs)} ms, total ${Math.round(r.timing.totalMs)} ms; overlap ${iou.toFixed(3)}; ` +
       `at the 4700 ms cut the first button was last shown at ${lastFirst} ms and the second first shown at ${firstSecond} ms`,
   );
@@ -178,22 +180,39 @@ test("declining on the demo's recovery page leaves every stripped video as an or
   await expect(page.locator(".rimp-overlay")).toHaveCount(1); // only the original's
 });
 
-test("a video whose pixels the page may not read plays as usual (FR-24)", async ({ page, browserName }) => {
-  // In Firefox and WebKit the test tool's stand-in response was readable by the page,
-  // so this case could not be set up there. It is shown in Chrome only.
-  test.skip(browserName !== "chromium", "a response without cross-origin headers could not be simulated in this engine");
-  // The same copy, served from another origin without cross-origin headers.
-  await page.route("http://media.test/clip.mp4", (route) =>
-    route.fulfill({ body: file("assets/trailer-trimmed-small.mp4"), contentType: "video/mp4" }),
-  );
-  await page.goto("/e2e/harness.html");
-  await page.locator("body[data-ready]").waitFor();
-  const outcome = await page.evaluate(
-    ([r, k]) => (window as unknown as { recoverInto(s: string, r: string, k: string): Promise<Outcome> }).recoverInto("http://media.test/clip.mp4", r, k),
-    [REGISTRY, publicKey] as const,
-  );
-  expect(outcome.status.state).toBe("inactive");
-  await expect(page.locator("#wrap > *")).toHaveCount(1);
-  // The viewer's own player is unaffected.
-  expect(await page.evaluate(() => document.querySelector("video")!.videoWidth)).toBe(426);
+test.describe("a video the page may not read", () => {
+  // A real second origin that serves the video without cross-origin headers.
+  let server: Server;
+  let address = "";
+  test.beforeAll(async () => {
+    const body = file("assets/trailer-trimmed-small.mp4");
+    server = createServer((req, res) => {
+      const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? "");
+      const from = range ? Number(range[1]) : 0;
+      const to = range && range[2] ? Number(range[2]) : body.length - 1;
+      res.writeHead(range ? 206 : 200, {
+        "content-type": "video/mp4",
+        "accept-ranges": "bytes",
+        "content-length": to - from + 1,
+        ...(range ? { "content-range": `bytes ${from}-${to}/${body.length}` } : {}),
+      });
+      res.end(body.subarray(from, to + 1));
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/clip.mp4`;
+  });
+  test.afterAll(() => void server.close());
+
+  test("it plays as usual, and nothing is shown (FR-24)", async ({ page }) => {
+    await page.goto("/e2e/harness.html");
+    await page.locator("body[data-ready]").waitFor();
+    const outcome = await page.evaluate(
+      ([s, r, k]) => (window as unknown as { recoverInto(s: string, r: string, k: string): Promise<Outcome> }).recoverInto(s, r, k),
+      [address, REGISTRY, publicKey] as const,
+    );
+    expect(outcome.status.state).toBe("inactive");
+    await expect(page.locator("#wrap > *")).toHaveCount(1);
+    // The viewer's own player is unaffected: it has loaded the video.
+    expect(await page.evaluate(() => document.querySelector("video")!.videoWidth)).toBe(426);
+  });
 });

@@ -99,7 +99,7 @@ Add a new entry rather than rewriting an old one. To reverse a decision, add an 
 
 ## D13. The player samples frames with a hidden second video element
 
-- **Date:** 2026-11-28 (design review). **Status:** under review. It is fast on the small demo trailer (0.3 to 1.6 seconds) and too slow on real phone recordings at 1080 by 2424: 2 to 7 seconds for twelve frames, and 4 to 32 seconds when a second look is needed (sprint 5). A decoder path that does not seek for each frame is needed for real recordings. Not yet scheduled.
+- **Date:** 2026-11-28 (design review). **Status:** under review. It is fast on the small demo trailer (0.3 to 1.6 seconds) and too slow on real phone recordings at 1080 by 2424: 2 to 7 seconds for twelve frames, and 4 to 32 seconds when a second look is needed (sprint 5). A decoder path that does not seek for each frame is needed for real recordings. Not yet scheduled. Sprint 6 tried playing a hidden copy through at high speed instead: no faster in Chrome, much worse in WebKit, so it was not adopted. Reading on three decoders at once was adopted and gives a factor of about 1.3 to 2.7.
 - **Decision:** a hidden, muted video element on the same source seeks to sample points; the studio uses the same sampler.
 - **Why:** it works in all three target browsers with no demuxer and does not disturb the visible playback.
 - **Alternatives:** capturing frames during normal playback (recovery would wait on viewing time); WebCodecs with a demuxer (faster, more code, held as the fallback).

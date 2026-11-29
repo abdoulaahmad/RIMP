@@ -102,7 +102,9 @@ export async function recover(
     let candidates;
     try {
       // The client already drops candidates from publishers we did not ask about.
-      candidates = await client.resolve(samples, publishers);
+      // A registry takes at most 32 descriptors. Send a spread of them; all are used for alignment.
+      const step = Math.max(1, Math.ceil(samples.length / 32));
+      candidates = await client.resolve(samples.filter((_, n) => n % step === 0), publishers);
     } catch {
       continue; // unreachable or misbehaving: as if it had nothing to say
     }

@@ -29,7 +29,7 @@ import {
   type RevisionStore,
   type TrustPolicy,
 } from "@rimp/trust";
-import { openFrameGrabber, sampleAtRest, sampleVideo, type ContentBox } from "@rimp/fingerprint";
+import { openFramePool, sampleAtRest, sampleVideo, scanVideo, unseenSpans, type ContentBox } from "@rimp/fingerprint";
 import { createRegistryClient, recover, registryUpdateSource, type AlignOptions } from "@rimp/recovery";
 import { confirmDialog, infoDialog } from "./dialog.ts";
 import { contentRect } from "./geometry.ts";
@@ -86,8 +86,17 @@ export interface RimpOptions {
 export interface RecoverSettings {
   /** Asked once per registry before anything is sent to it (FR-26). Return false to decline. */
   consent?: (registry: string) => Promise<boolean>;
-  /** Number of frames to look at. Default 12. */
+  /** Number of frames to look at when frames are read one seek at a time. Default 12. */
   samples?: number;
+  /**
+   * How frames are read. "seek", the default, reads one frame per seek, on
+   * three hidden decoders at once. "scan" plays a hidden copy through quickly
+   * instead; it is an experiment that measured no faster in Chrome and much
+   * worse in WebKit, and is kept only so that the measurement can be repeated.
+   */
+  method?: "scan" | "seek";
+  /** Hidden decoders used by "seek". Default 3. */
+  decoders?: number;
   align?: Partial<AlignOptions>;
 }
 
@@ -103,6 +112,7 @@ export interface RecoveredPlacement {
   samples: number;
   /** "second" when the first set of frames was not enough and frames at rest were used. */
   look: "first" | "second";
+  method: "scan" | "seek";
   /** Time spent sampling frames, and in total, in milliseconds. */
   timing: { sampleMs: number; totalMs: number };
 }
@@ -242,28 +252,60 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
   if (!src) return { ok: false, reason: "the video has no source to look at" };
 
   const started = performance.now();
-  // A second, hidden element reads the frames; the one the viewer watches is not touched.
-  const grabber = await openFrameGrabber(src, video.ownerDocument);
-  let sampled;
+  const shared = {
+    ...(options.fetch ? { fetch: options.fetch } : {}),
+    ...(settings.consent ? { consent: settings.consent } : {}),
+    ...(settings.align ? { align: settings.align } : {}),
+  };
   let result;
+  let picture: Picture;
   let sampleMs = 0;
-  try {
-    sampled = await sampleVideo(grabber, settings.samples ?? 12);
+  let method: "scan" | "seek" = settings.method ?? "seek";
+
+  let scanned;
+  if (method === "scan") {
+    try {
+      // A hidden copy is played through quickly; the one the viewer watches is not touched.
+      scanned = await scanVideo(src, video.ownerDocument);
+    } catch {
+      method = "seek"; // for example, playback without a user's action is not allowed here
+    }
+  }
+  if (scanned) {
     sampleMs = performance.now() - started;
-    const box = sampled.box;
-    result = await recover(sampled.descriptors, policy, {
-      ...(options.fetch ? { fetch: options.fetch } : {}),
-      ...(settings.consent ? { consent: settings.consent } : {}),
-      ...(settings.align ? { align: settings.align } : {}),
+    const first = scanned;
+    result = await recover(first.frames, policy, {
+      ...shared,
+      // The second look uses frames at rest only. Those already seen may be too few,
+      // so the parts of the video not yet played through are played through as well.
       secondLook: async () => {
         const t = performance.now();
-        const rest = await sampleAtRest(grabber, box);
+        const more = await scanVideo(src, video.ownerDocument, { spans: unseenSpans(first.spans, first.durationMs), box: first.box });
         sampleMs += performance.now() - t;
-        return rest.descriptors;
+        return [...first.frames, ...more.frames].filter((f) => f.atRest).sort((a, b) => a.timeMs - b.timeMs);
       },
     });
-  } finally {
-    grabber.close();
+    picture = { box: scanned.box, frameWidth: scanned.width, frameHeight: scanned.height };
+  } else {
+    // One frame per seek, from hidden elements; the one the viewer watches is not touched.
+    const grabber = await openFramePool(src, video.ownerDocument, settings.decoders ?? 3);
+    try {
+      const sampled = await sampleVideo(grabber, settings.samples ?? 12);
+      sampleMs = performance.now() - started;
+      const box = sampled.box;
+      picture = { box, frameWidth: grabber.width, frameHeight: grabber.height };
+      result = await recover(sampled.descriptors, policy, {
+        ...shared,
+        secondLook: async () => {
+          const t = performance.now();
+          const rest = await sampleAtRest(grabber, box);
+          sampleMs += performance.now() - t;
+          return rest.descriptors;
+        },
+      });
+    } finally {
+      grabber.close();
+    }
   }
   if (!result.ok) return { ok: false, reason: REASONS[result.reason] ?? result.reason };
 
@@ -284,9 +326,10 @@ async function loadRecovered(options: RimpOptions, video: HTMLVideoElement): Pro
       support: result.support,
       samples: result.samples,
       look: result.look,
+      method,
       timing: { sampleMs, totalMs: performance.now() - started },
     },
-    picture: { box: sampled.box, frameWidth: grabber.width, frameHeight: grabber.height },
+    picture,
   };
 }
 

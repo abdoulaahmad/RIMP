@@ -90,7 +90,7 @@ async function resolve(src: string, registry: string, publishers: string[]) {
 }
 
 /** Attach the player to a video with no manifest, with recovery on, trusting the demo publisher and one registry. */
-async function recoverInto(src: string, registry: string, publicKey: string, consent?: "accept" | "decline") {
+async function recoverInto(src: string, registry: string, publicKey: string, consent?: "accept" | "decline", method?: "scan" | "seek", decoders?: number) {
   const video = document.querySelector<HTMLVideoElement>("#v")!;
   await new Promise<void>((done) => {
     video.addEventListener("loadedmetadata", () => done(), { once: true });
@@ -100,7 +100,7 @@ async function recoverInto(src: string, registry: string, publicKey: string, con
   const trustPolicy = { publishers: { "example.org": { keys: [{ kid: "demo-2026-11", publicKey }], registries: [registry] } } };
   const status = await attachRimp(video, {
     trustPolicy,
-    recover: consent ? { consent: async (r) => (asked.push(r), consent === "accept") } : true,
+    recover: { ...(consent ? { consent: async (r: string) => (asked.push(r), consent === "accept") } : {}), ...(method ? { method } : {}), ...(decoders ? { decoders } : {}) },
   }).ready;
   return { status, asked };
 }

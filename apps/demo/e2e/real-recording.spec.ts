@@ -16,7 +16,7 @@ interface Status {
   state: string;
   reason?: string;
   manifest?: { mediaId: string };
-  recovered?: { offsetMs: number; uncertaintyMs: number; support: number; samples: number; look: string; timing: { sampleMs: number; totalMs: number } };
+  recovered?: { offsetMs: number; uncertaintyMs: number; support: number; samples: number; look: string; method: string; timing: { sampleMs: number; totalMs: number } };
 }
 
 test.describe.configure({ mode: "serial", timeout: 300_000 });
@@ -53,15 +53,18 @@ for (const clip of CLIPS) {
       await page.locator("body[data-ready]").waitFor();
       // The development server can serve any file in the repository by its full path.
       const src = `/@fs${encodeURI(here(path))}`;
-      const { status } = await page.evaluate(
-        ([s, r, k]) => (window as unknown as { recoverInto(s: string, r: string, k: string): Promise<{ status: Status }> }).recoverInto(s, r, k),
-        [src, REGISTRY, publicKey] as const,
-      );
+      type Harness = { recoverInto(s: string, r: string, k: string, c?: string, m?: string, d?: number): Promise<{ status: Status }> };
+      // For comparison: the same recovery with a single decoder, as in sprint 5.
+      const single = await page.evaluate(([s, r, k]) => (window as unknown as Harness).recoverInto(s, r, k, undefined, "seek", 1), [src, REGISTRY, publicKey] as const);
+      await page.goto("/e2e/harness.html");
+      await page.locator("body[data-ready]").waitFor();
+      const { status } = await page.evaluate(([s, r, k]) => (window as unknown as Harness).recoverInto(s, r, k), [src, REGISTRY, publicKey] as const);
+      const before = single.status.recovered ? `${Math.round(single.status.recovered.timing.totalMs)} ms` : "refused";
       const r = status.recovered;
       console.log(
         `[measure] ${browserName} ${clip}, ${name}: ` +
           (status.state === "active" && r
-            ? `recovered on the ${r.look} look, offset ${r.offsetMs} ms (true ${trueOffset}), ±${r.uncertaintyMs} ms, ${r.support}/${r.samples} frames; reading frames ${Math.round(r.timing.sampleMs)} ms, total ${Math.round(r.timing.totalMs)} ms`
+            ? `recovered by ${r.method} on the ${r.look} look, offset ${r.offsetMs} ms (true ${trueOffset}), ±${r.uncertaintyMs} ms, ${r.support}/${r.samples} frames; reading frames ${Math.round(r.timing.sampleMs)} ms, total ${Math.round(r.timing.totalMs)} ms (one decoder: ${before})`
             : `refused: ${status.reason}`),
       );
       if (status.state === "active") {

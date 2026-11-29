@@ -401,7 +401,11 @@ Measured on 48 copies of eight phone recordings: the first set alone accepted 31
 - **Position.** Regions are fractions of the picture. When the received frame has black bars, the picture is the content box found in step 1, and regions are placed within it.
 - **Seek.** A `seek` target is a reference time; the player moves to that time minus the offset, and not before the start of the received video.
 
-### 12.6 Not yet specified
+### 12.6 Reading frames
+
+How a player obtains frames is not part of this specification, only which frames they are (section 10.3). The reference implementation seeks hidden video elements, three at once. A frame MUST NOT be read before the seek to it has completed and its data is available; reading early yields the previous frame.
+
+### 12.7 Not yet specified
 
 Alignment finer than the 500 ms sampling grid and caching recovered manifests on the device are planned and not yet part of this specification.
 

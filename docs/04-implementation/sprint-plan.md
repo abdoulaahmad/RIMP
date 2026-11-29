@@ -531,3 +531,33 @@ The target was 40. The five copies still refused are four of one recording (`You
 | S6-4 | Tighter timing: use the larger number of frames to narrow the offset, and set the stated uncertainty from measured errors on the 48 copies | Every accepted copy's offset is within its stated uncertainty; the uncertainty and the gap around a cut are reported against sprint 5's 550 ms | Must |
 | S6-5 | Acceptance must not fall: the 48-copy measurement repeated with the new sampling | At least 43 accepted, no wrong accept | Must |
 | S6-6 | Preview database that does not expire weekly | Preview points at it | Should |
+
+### Sprint 6 (2026-11-28): Recovery speed and fine alignment
+
+Awaiting the project owner's review. **The goal was only partly met.** Recovery is faster, by a factor of about 1.3 to 2.7; it is not down to seconds on recordings that scroll; and fine alignment was not done.
+
+| Item | Result |
+| --- | --- |
+| S6-1 Read frames while a hidden copy plays through | **Built, measured, and rejected as the default.** In Chrome it was no faster than seeking (3.1 to 3.7 s against 2.7 to 4.3 s). In WebKit it was far slower (9.6 s on the trailer against 0.8 s) and several recoveries failed. The scrolling recording, recovered by the seek method, was refused in every engine. It remains in the code as an option so the measurement can be repeated |
+| S6-2 One pass for both looks | Followed from S6-1, and shares its fate |
+| S6-3 Fallback to the sprint 5 method | The sprint 5 method is the default again |
+| What was done instead | Frames are read on three hidden decoders at once. Simple, and it helps in most cases |
+| S6-4 Tighter timing | **Not done.** The stated uncertainty is still 550 ms |
+| S6-5 Acceptance must not fall | Not re-measured on the 48 copies, since the method that decides acceptance did not change. In browsers, all 12 real-recording runs recovered the right recording at the right offset |
+| S6-6 Preview database | Not done; it expires on 2026-12-05 |
+
+**Time to recover a real phone recording**, three decoders against one, measured while three browsers ran side by side, so all figures are on the slow side:
+
+| | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Little motion, WhatsApp copy | 1.2 s (was 1.7) | 2.3 s (was 3.9) | 1.3 s (was 1.7) |
+| Little motion, trimmed full-size copy | 1.8 s (was 2.5) | 2.7 s (was 4.4) | 5.1 s (was 3.5) |
+| Scrolling, WhatsApp copy | 11.4 s (was 14.8) | 10.0 s (was 23.5) | 4.5 s (was 7.4) |
+| Scrolling, trimmed full-size copy | 25.0 s (was 34.1) | 17.5 s (was 47.0) | 20.1 s (was 19.2) |
+
+- The 2-second target is met only for recordings with little motion, in Chrome and WebKit, on the first look. A recording that scrolls throughout still takes 4 to 25 seconds, because the second look reads up to 96 frames and each read is a seek.
+- In two WebKit cases three decoders were slower than one. Not investigated.
+- **A correction to sprint 5's record.** The test for a video the page may not read was reported as shown in Chrome. It was not: the test tool's stand-in response was readable by the page in every engine, and the Chrome run had failed for another reason. The test now uses a real second origin that sends no cross-origin headers, and passes in all three engines.
+- **Tests:** 369 unit tests; 117 browser tests across three engines, all passing in a full run after the last change.
+- **What would actually fix the speed:** decoding without a seek per frame through the browser's video decoder interface, with a parser for the file format. That is a larger piece of work with its own risks in Safari, and is not started. A cheaper step is to make the second look stop as soon as it has enough frames at rest and to look first where the first look's matching frames were.
+- **Carried forward:** fine alignment; the decoder path; the cache; fullscreen; the Preview database; desktop recordings with long still screens.

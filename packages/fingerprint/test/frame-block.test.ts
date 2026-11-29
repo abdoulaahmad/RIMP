@@ -9,6 +9,7 @@ import {
   parseFingerprint,
   serializeFingerprint,
   spreadTimes,
+  unseenSpans,
   summarizeFingerprint,
   type Descriptor,
   type Frame,
@@ -194,6 +195,18 @@ describe("coverage (FR-17)", () => {
   });
   it("does not count scene-change samples that are off the grid", () => {
     expect(coverage([at(0), at(730)], 1000, 500)).toEqual({ slots: 2, usable: 1, uncovered: 0.5 });
+  });
+});
+
+describe("unseenSpans", () => {
+  it("returns the gaps between the parts already seen", () => {
+    expect(unseenSpans([[1000, 2500], [5000, 6500]], 9000)).toEqual([[0, 1000], [2500, 5000], [6500, 9000]]);
+    expect(unseenSpans([[0, 9000]], 9000)).toEqual([]);
+  });
+  it("keeps to a budget by taking the middle of each gap", () => {
+    const spans = unseenSpans([[40_000, 41_000]], 100_000, 9900);
+    expect(spans).toEqual([[18_000, 22_000], [67_550, 73_450]]);
+    expect(spans.reduce((sum, [a, b]) => sum + b - a, 0)).toBe(9900);
   });
 });
 

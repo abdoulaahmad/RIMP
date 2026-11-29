@@ -24,9 +24,35 @@ export interface FrameGrabber {
   readonly width: number;
   readonly height: number;
   readonly durationMs: number;
-  /** The frame shown at a time on the video's own timeline. */
-  grab(timeMs: number): Promise<Frame>;
+  /**
+   * The frame shown at a time on the video's own timeline. Calls may overlap;
+   * each decoder handles its own in turn. `lane` picks a decoder, so that
+   * reads close together in time can share one and stay cheap.
+   */
+  grab(timeMs: number, lane?: number): Promise<Frame>;
+  /** How many reads can proceed at once. */
+  readonly lanes: number;
   close(): void;
+}
+
+/**
+ * Several hidden decoders on one source, so frames at different places can be
+ * read at the same time. Reading a frame costs a seek, and a seek is slow
+ * however small the picture; doing three at once is the cheap way to go faster.
+ */
+export async function openFramePool(src: string, doc: Document = document, size = 3): Promise<FrameGrabber> {
+  const first = await openFrameGrabber(src, doc);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, size - 1) }, () => openFrameGrabber(src, doc))).catch(() => [] as FrameGrabber[]);
+  const all = [first, ...rest];
+  let turn = 0;
+  return {
+    width: first.width,
+    height: first.height,
+    durationMs: first.durationMs,
+    lanes: all.length,
+    grab: (timeMs, lane) => all[(lane ?? turn++) % all.length]!.grab(timeMs),
+    close: () => all.forEach((g) => g.close()),
+  };
 }
 
 function once(target: EventTarget, type: string, failType: string, timeoutMs: number): Promise<void> {
@@ -64,11 +90,20 @@ export async function openFrameGrabber(src: string, doc: Document = document): P
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("no 2D canvas is available");
 
+  // One read at a time per decoder: overlapping calls wait their turn.
+  let tail: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+    const result = tail.then(work, work);
+    tail = result.catch(() => {});
+    return result;
+  };
+
   return {
     width,
     height,
     durationMs: Math.round(video.duration * 1000),
-    async grab(timeMs) {
+    lanes: 1,
+    grab: (timeMs) => inTurn(async () => {
       const target = timeMs / 1000;
       if (Math.abs(video.currentTime - target) > 1e-4 || video.seeking) {
         const seeked = once(video, "seeked", "error", SEEK_TIMEOUT_MS);
@@ -82,7 +117,7 @@ export async function openFrameGrabber(src: string, doc: Document = document): P
       // Drawn at the video's own size: no scaling is left to the browser.
       context.drawImage(video, 0, 0, width, height);
       return lumaFrame(context.getImageData(0, 0, width, height).data, width, height);
-    },
+    }),
     close() {
       video.removeAttribute("src");
       video.load();
@@ -214,21 +249,31 @@ export async function sampleAtRest(
   const minQuality = options.minQuality ?? DEFAULT_MIN_QUALITY;
   const descriptors: Descriptor[] = [];
   let frames = 0;
-  for (let i = 0; i < places && descriptors.length < want; i++) {
+  // One place at a time per decoder; the two reads of a pair share a decoder, since they are close in time.
+  const look = async (i: number, lane: number) => {
     const base = Math.floor(((i + 0.5) * grabber.durationMs) / places);
     for (const shift of [0, 400]) {
       const t = base + shift;
       if (t + REST_WINDOW_MS > grabber.durationMs - 50) continue;
-      const first = describeFrame(await grabber.grab(t), box);
-      const later = describeFrame(await grabber.grab(t + REST_WINDOW_MS), box);
+      const first = describeFrame(await grabber.grab(t, lane), box);
+      const later = describeFrame(await grabber.grab(t + REST_WINDOW_MS, lane), box);
       frames += 2;
       if (first.quality >= minQuality && hammingDistance(first.hash, later.hash) <= REST_BITS) {
         // Timed at the middle of the stretch seen to be still.
         descriptors.push({ hash: first.hash, quality: first.quality, timeMs: t + REST_WINDOW_MS / 2 });
-        break;
+        return;
       }
     }
-  }
+  };
+  // Places are taken in an order that spreads them across the video, so stopping early still covers it.
+  const order = Array.from({ length: places }, (_, i) => i).sort((a, b) => ((a * 7) % places) - ((b * 7) % places));
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: grabber.lanes }, async (_, lane) => {
+      while (next < order.length && descriptors.length < want) await look(order[next++]!, lane);
+    }),
+  );
+  descriptors.sort((a, b) => a.timeMs - b.timeMs);
   return { descriptors, box: box ?? { left: 0, top: 0, right: grabber.width, bottom: grabber.height }, timing: { frames, totalMs: performance.now() - started } };
 }
 
@@ -236,12 +281,9 @@ export async function sampleAtRest(
 export async function sampleVideo(grabber: FrameGrabber, count = 12, minQuality = DEFAULT_MIN_QUALITY): Promise<SampleResult> {
   const started = performance.now();
   const detector = new BarDetector();
-  const frames: { timeMs: number; frame: Frame }[] = [];
-  for (const timeMs of spreadTimes(grabber.durationMs, count)) {
-    const frame = await grabber.grab(timeMs);
-    detector.add(frame);
-    frames.push({ timeMs, frame });
-  }
+  // All at once: a grabber with several decoders reads them side by side.
+  const frames = await Promise.all(spreadTimes(grabber.durationMs, count).map(async (timeMs) => ({ timeMs, frame: await grabber.grab(timeMs) })));
+  for (const { frame } of frames) detector.add(frame);
   const box = detector.box()!;
   const descriptors = frames
     .map(({ timeMs, frame }) => ({ timeMs, ...describeFrame(frame, box) }))
