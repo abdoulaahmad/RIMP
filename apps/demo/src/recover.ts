@@ -29,6 +29,7 @@ function report(id: string, status: RimpStatus) {
 
 // One answer covers every video on the page, and is remembered for the visit.
 let answer: Promise<boolean> | undefined;
+let waiting = false;
 function consent(asked: string): Promise<boolean> {
   answer ??= new Promise<boolean>((resolve) => {
     const saved = sessionStorage.getItem("rimp-demo-consent");
@@ -36,20 +37,25 @@ function consent(asked: string): Promise<boolean> {
     $("consent-registry").textContent = new URL(asked).host;
     const box = $("consent");
     box.hidden = false;
-    // The question sits at the top of the page; whoever triggered it may be looking further down.
-    box.scrollIntoView({ block: "center" });
-    $("consent-yes").focus();
-    for (const status of document.querySelectorAll<HTMLElement>(".status")) {
-      if (/^(Waiting|Looking)/.test(status.textContent ?? "")) status.textContent = "Waiting for your answer to the question at the top of the page.";
-    }
+    waiting = true;
     const settle = (ok: boolean) => {
       sessionStorage.setItem("rimp-demo-consent", ok ? "yes" : "no");
       box.hidden = true;
+      waiting = false;
       resolve(ok);
     };
     $("consent-yes").addEventListener("click", () => settle(true), { once: true });
     $("consent-no").addEventListener("click", () => settle(false), { once: true });
   });
+  // The question sits at the top of the page; whoever is waiting on it may be looking further down.
+  // This runs for every video that asks, not only the first, since the question may already be showing.
+  if (waiting) {
+    $("consent").scrollIntoView({ block: "center" });
+    $("consent-yes").focus({ preventScroll: true });
+    for (const status of document.querySelectorAll<HTMLElement>(".status")) {
+      if (/^(Waiting…|Looking)/.test(status.textContent ?? "")) status.textContent = "Waiting for your answer to the question at the top of the page.";
+    }
+  }
   return answer;
 }
 

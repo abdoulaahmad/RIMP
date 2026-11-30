@@ -47,6 +47,8 @@ async function goTo(page: Page, seconds: number) {
 
 /** Drag a rectangle given as fractions of the picture. */
 async function draw(page: Page, x: number, y: number, w: number, h: number) {
+  // An earlier click further down the page may have scrolled the picture out of view.
+  await t(page, "regions").scrollIntoViewIfNeeded();
   const box = (await t(page, "regions").boundingBox())!;
   await page.mouse.move(box.x + x * box.width, box.y + y * box.height);
   await page.mouse.down();
@@ -317,6 +319,31 @@ test("an envelope is opened and published again as the next revision (S7-12)", a
   await t(page, "token").fill("rimp_not_the_right_token_000000000000");
   await t(page, "register").click();
   await expect(t(page, "message")).toContainText("refused");
+});
+
+test("a key made in the studio is saved to a file, kept nowhere else, and signs (S7-14)", async ({ page }) => {
+  await openTrailer(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Make a new key…" }).click()]);
+  expect(download.suggestedFilename()).toBe("rimp-private-key.jwk");
+  const jwk = JSON.parse(readFileSync(await download.path(), "utf8")) as { kty: string; crv: string; d: string; x: string };
+  expect(jwk).toMatchObject({ kty: "OKP", crv: "Ed25519" });
+  // The page tells the public half and not the private one, and keeps neither in storage.
+  await expect(t(page, "message")).toContainText(jwk.x);
+  expect(await page.content()).not.toContain(jwk.d);
+  const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]));
+  expect(stored).toBe(JSON.stringify([{}, {}, ""]));
+  // The key is of use only once chosen from the file, like any other.
+  await expect(t(page, "sign")).toBeDisabled();
+  await t(page, "publisher").fill("example.org");
+  await draw(page, 0.2, 0.2, 0.3, 0.2);
+  await t(page, "url").fill("https://example.org/");
+  await t(page, "fingerprint").click();
+  await expect(t(page, "fingerprint-result")).toBeVisible({ timeout: 90_000 });
+  await t(page, "key-file").setInputFiles(await download.path());
+  await t(page, "kid").fill("made-here");
+  await t(page, "sign").click();
+  await expect(t(page, "signed")).toContainText("with key made-here");
+  expect(JSON.parse((await t(page, "policy").textContent())!).publishers["example.org"].keys[0]).toEqual({ kid: "made-here", publicKey: jwk.x });
 });
 
 test("a file that is not a private key is turned away", async ({ page }) => {

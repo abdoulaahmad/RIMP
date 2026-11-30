@@ -180,6 +180,34 @@ test("the demo's recovery page asks first, then recovers the two copies and leav
   await expect(page.locator("#clip-c-status")).toContainText("no registry recognised this video");
 });
 
+test("a video file the visitor chooses is recovered on the demo's recovery page, without being uploaded", async ({ page }) => {
+  const sent: { url: string; bytes: number }[] = [];
+  page.on("request", (r) => r.method() !== "GET" && sent.push({ url: r.url(), bytes: (r.postData() ?? "").length }));
+  await page.goto("/recover.html");
+  await expect(page.locator("#own-status")).toHaveText("No file chosen.");
+  await page.locator("#own-file").setInputFiles({ name: "my-copy.mp4", mimeType: "video/mp4", buffer: file("assets/trailer-trimmed-small.mp4") });
+  // The question is at the top of the page and the card at the bottom: it must come into view, and the card must say what it waits for.
+  await expect(page.locator("#consent")).toBeInViewport();
+  await expect(page.locator("#own-status")).toContainText("Waiting for your answer");
+  await page.locator("#consent-yes").click();
+  await expect(page.locator("#own-status")).toContainText("Recovered 4 interactions, signed by example.org", { timeout: 30_000 });
+  // Copy time 2 s is trailer time 5.3 s: the first button.
+  await page.evaluate(() => {
+    const v = document.querySelector<HTMLVideoElement>("#own")!;
+    return new Promise<void>((done) => {
+      v.addEventListener("seeked", () => done(), { once: true });
+      v.currentTime = 2;
+    });
+  });
+  await expect(page.locator(".card:has(#own) .rimp-hotspot")).toHaveAttribute("aria-label", "Read the docs");
+  // Only fingerprints left the page: a few small requests to the registry, nothing the size of the video.
+  expect(sent.length).toBeGreaterThan(0);
+  for (const r of sent) {
+    expect(r.url.startsWith(REGISTRY)).toBe(true);
+    expect(r.bytes).toBeLessThan(10_000);
+  }
+});
+
 test("declining on the demo's recovery page leaves every stripped video as an ordinary video", async ({ page }) => {
   await page.goto("/recover.html");
   await page.locator("#consent-no").click();

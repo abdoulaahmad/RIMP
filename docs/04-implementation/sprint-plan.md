@@ -926,3 +926,38 @@ Ordered by the project owner ("push and deploy to production", then "deploy the 
 - **Registry:** `STUDIO_ORIGINS` set to `https://rimp-studio.vercel.app` for Production, and the registry redeployed to pick it up. Read back from the live registry: it now allows registration requests from that address and from no other. The live check passed again afterwards.
 - **Not checked on the live sites:** signing and registering from the deployed studio against production. Doing so would write to the production registry, and was not ordered.
 - A studio running on a developer's own machine (`localhost:5174`) is still not accepted by the production registry; only the deployed one is.
+
+### Sprint 8, items carried over (2026-11-30)
+
+Done without new recordings, after the project owner asked "what next". Awaiting review.
+
+**S8-9. A fingerprint made by one decoder, recovered by another: done.** `tools/benchmark/cross-browser.mjs`. For five recordings, each of Chrome, Firefox and WebKit fingerprinted the original and took twelve frames of the WhatsApp copy; every reference, FFmpeg's included, was then tried against every engine's frames.
+
+| | Result |
+| --- | --- |
+| Trials | 60: five recordings, four references, three players |
+| Accepted | 60 of 60, among them all 45 where the reference and the player are different decoders |
+| How far two decoders' references differ, record by record | 0.3 to 4.6 bits on average; 12 bits at worst (FFmpeg against WebKit); never over the match limit of 31 |
+
+So a manifest fingerprinted in the studio in one browser, or by the MCP server with FFmpeg, is recovered in the others. Risk R5 did not show itself. The limits: five phone recordings, one copy of each, all of them recordings accepted on the first look; copies that need the second look were not part of this.
+
+**S8-10. Speed per engine: done in part.** Time until hotspots are in place, for the two real recordings, each engine running alone on a 2019 13-inch MacBook Pro (four-core Intel i7-8569U), on battery. Five runs each for Chrome and Firefox; the WebKit runs were stopped early, at three or four, when the project owner noticed the machine running hot.
+
+| Median (worst), seconds | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Little motion, WhatsApp copy | 0.9 (1.0) | 1.0 (1.1) | 1.1 (1.4) |
+| Little motion, trimmed full-size copy | 1.7 (1.7) | 2.4 (2.6) | 4.5 (4.7) |
+| Scrolling, WhatsApp copy | 1.7 (1.7) | 1.3 (2.4) | 1.0 (1.2) |
+| Scrolling, trimmed full-size copy | 4.2 (4.2) | 4.8 (16.6) | 6.5 (6.5) |
+
+- **Against the 2-second target (NFR-3):** met for the small WhatsApp copies in all three engines; missed for full-size copies everywhere except Chrome on the recording with little motion. Nothing was refused in any run.
+- **Narrowing the offset afterwards** took a further 1.6 to 9 seconds at the median, in the background.
+- **The case for the decoder path,** from these figures: what is slow is full-size video, where each frame read costs most. A copy that has been through a messaging platform is small and already fast. Whether the decoder path is worth building depends on how often players meet full-size originals without a manifest, which the project cannot yet say.
+- These are two recordings on one machine. They are not a benchmark of speed.
+
+**Tests added.** One for the recovery page's choose-your-own-file card, which also checks that only small requests to the registry leave the page; one for making a key in the studio (S7-14, untested until now), which checks the private key is in the saved file and nowhere in the page or its storage.
+
+**A fault the first of those found.** On the recovery page, the hint that scrolls to the permission question ran only for the first video to ask. A file chosen while the question was already showing got no hint and sat on "Looking at the video…". This is very likely what the project owner met. Fixed: the hint runs for every video that asks while the question is unanswered.
+
+- **Tests:** the recovery spec (30) and the studio spec (21) passed in three engines after the last change. An earlier run of both was ruined by the machine sleeping part-way, with tests taking fifteen minutes each; it was discarded. The unit tests and the rest of the demo suite were not run again, as nothing they cover changed; type check and lint pass.
+- **Still not done from sprint 8:** a copy-by-copy comparison of the benchmark tool's figures with the browsers'.
