@@ -165,4 +165,6 @@ Documentation comes before code, in phases with a review at each: planning, requ
 
 A working MVP, not a finished standard. The specification is a draft, version 0.2, and will change. The remaining milestone is the benchmark report on recordings held back from tuning.
 
-No licence has been chosen yet. Until one is added, the code is published for reading and evaluation, and all rights are reserved.
+## Licence
+
+[MIT](LICENSE). Use it, change it, build on it.
