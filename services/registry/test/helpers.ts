@@ -77,6 +77,7 @@ export async function world(config: Partial<RegistryConfig> = {}): Promise<World
   const key = await makeKey();
   await admin.addPublisher(db, "example.org");
   await admin.addKey(db, "example.org", "k1", key.publicKey);
+  await db.query("UPDATE publisher_keys SET valid_from = '2026-11-28T00:00:00Z'");
   const token = await admin.issueToken(db, "example.org");
   const clock = { now: new Date("2026-12-01T12:00:00Z") };
   const registry = createRegistry(db, defaultConfig({ rateSalt: "test-salt", studioOrigins: ["https://studio.test"], now: () => clock.now, ...config }));

@@ -961,3 +961,16 @@ So a manifest fingerprinted in the studio in one browser, or by the MCP server w
 
 - **Tests:** the recovery spec (30) and the studio spec (21) passed in three engines after the last change. An earlier run of both was ruined by the machine sleeping part-way, with tests taking fifteen minutes each; it was discarded. The unit tests and the rest of the demo suite were not run again, as nothing they cover changed; type check and lint pass.
 - **Still not done from sprint 8:** a copy-by-copy comparison of the benchmark tool's figures with the browsers'.
+
+### Local Player PWA & Container Fullscreen (2026-12-04)
+
+Built at the project owner's request ("a local player to watch this kind of content"), closing carried-over item **S5-10** (container fullscreen) alongside it.
+
+| Item | Result |
+| --- | --- |
+| `@rimp/recovery` discovery | Done: `publisherKeys()` and optional publisher filter in `resolve()` (`client.ts`); `discoverCandidates()` + `formatKeyFingerprint()` (`discover.ts`). Existing `recover()` remains strictly fail-closed on pinned keys |
+| `@rimp/web` container fullscreen (S5-10) & mount option | Done: `fullscreenchange` / `webkitfullscreenchange` relayout listener and optional `actionsContainer` mount point in `attachRimp()` |
+| `apps/player` (`@rimp/player`) PWA | Done: installable standalone PWA (`manifest.webmanifest`, `file_handlers`, `launchQueue`, offline app-shell `sw.js`, strict CSP). Supports drag-and-drop & file picker for local videos + optional `.rimp.jws` sidecars, custom timeline with grouped clickable hotspot markers, Prev/Next hotspot (`P`/`N`), container fullscreen (`F`), Trusted Publishers drawer (Studio JSON import + registry config), and Trust-on-First-Sight modal (default focus on Ignore) |
+| Documentation | Updated `docs/03-design/security-design.md` (§6 viewer-hosted TOFU model & mitigations) and `README.md` |
+| Tests & build | `npm run check`: 21 files, 441 unit tests pass (16 new tests across `discover.test.ts`, `trust-store.test.ts`, `timeline.test.ts`, plus fixed pre-existing date drift in `services/registry/test/helpers.ts`). `npm run build -w @rimp/player`: 27 KB gzipped. `npm run test:e2e -w @rimp/player`: 2 browser tests pass in Chrome (offline sidecar + fullscreen relayout, and stripped-copy recovery + Trust-on-First-Sight) |
+| Not done / limits | Native `<video>` browser fullscreen button still cannot show DOM overlays (container fullscreen is used); browser tests run in Chrome only so far (not yet run in Firefox/WebKit); on-device manifest cache (`S5-9`) remains unbuilt |

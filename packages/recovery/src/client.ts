@@ -3,7 +3,7 @@
  * and sizes are checked here, and nothing is acted on until the player has
  * verified a signature (FR-9, FR-22).
  */
-import { ENVELOPE_MAX_CHARS, encodeBase64Url } from "@rimp/trust";
+import { ENVELOPE_MAX_CHARS, decodeBase64Url, encodeBase64Url } from "@rimp/trust";
 
 export interface Anchor {
   /** Time in the received video, in milliseconds. */
@@ -26,13 +26,23 @@ export interface ManifestState {
   revokedRevisions: number[];
 }
 
+export interface PublisherKeyRecord {
+  kid: string;
+  /** Base64url 32-byte Ed25519 public key. */
+  publicKey: string;
+  validFrom: string | null;
+  validUntil: string | null;
+  revokedAt: string | null;
+}
+
 export interface RegistryClient {
   readonly baseUrl: string;
   /** Candidates for a set of frame descriptors. Only the hashes and their times are sent (NFR-6). */
-  resolve(descriptors: readonly { timeMs: number; hash: Uint8Array }[], publishers: readonly string[]): Promise<Candidate[]>;
+  resolve(descriptors: readonly { timeMs: number; hash: Uint8Array }[], publishers?: readonly string[]): Promise<Candidate[]>;
   manifestState(mediaId: string): Promise<ManifestState | null>;
   envelope(mediaId: string, revision: number): Promise<{ envelope: string; revoked: boolean } | null>;
   fingerprint(mediaId: string): Promise<Uint8Array<ArrayBuffer> | null>;
+  publisherKeys(publisher: string): Promise<PublisherKeyRecord[] | null>;
 }
 
 export interface ClientOptions {
@@ -41,6 +51,8 @@ export interface ClientOptions {
 }
 
 const MEDIA_ID = /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DOMAIN = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$/;
+const KID = /^[A-Za-z0-9._-]{1,64}$/;
 const MAX_JSON_CHARS = ENVELOPE_MAX_CHARS + 4096;
 const MAX_FINGERPRINT_BYTES = 1024 * 1024;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -79,19 +91,20 @@ export function createRegistryClient(baseUrl: string, options: ClientOptions = {
     baseUrl: root,
 
     async resolve(descriptors, publishers) {
-      const body = {
+      const body: Record<string, unknown> = {
         algorithm: "pdq-256",
-        publishers: [...publishers],
         descriptors: descriptors.slice(0, 32).map((d) => ({ t: Math.round(d.timeMs), hash: encodeBase64Url(d.hash) })),
       };
+      if (publishers !== undefined) body.publishers = [...publishers];
       const value = await json("/v1/resolve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       if (!value || !Array.isArray(value.candidates)) throw new Error("registry response has no candidates");
-      const wanted = new Set(publishers);
+      const wanted = publishers !== undefined ? new Set(publishers) : null;
       const candidates: Candidate[] = [];
       for (const c of value.candidates.slice(0, 16) as unknown[]) {
         if (!isObject(c) || typeof c.mediaId !== "string" || !MEDIA_ID.test(c.mediaId)) continue;
-        // A candidate from a publisher that was not asked for is dropped before any further work (FR-9).
-        if (typeof c.publisher !== "string" || !wanted.has(c.publisher)) continue;
+        // When publishers were specified, drop any candidate from a publisher we did not ask about (FR-9).
+        if (typeof c.publisher !== "string" || !DOMAIN.test(c.publisher)) continue;
+        if (wanted && !wanted.has(c.publisher)) continue;
         if (!isCount(c.latestRevision, 2147483647) || c.latestRevision < 1 || !Array.isArray(c.anchors)) continue;
         const anchors: Anchor[] = [];
         for (const a of c.anchors.slice(0, 256) as unknown[]) {
@@ -125,6 +138,26 @@ export function createRegistryClient(baseUrl: string, options: ClientOptions = {
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.length > MAX_FINGERPRINT_BYTES) throw new Error("fingerprint is too large");
       return bytes;
+    },
+
+    async publisherKeys(publisher) {
+      if (!DOMAIN.test(publisher)) throw new Error("not a publisher domain");
+      const value = await json(`/v1/publishers/${encodeURIComponent(publisher)}/keys`);
+      if (!value) return null;
+      if (!Array.isArray(value.keys)) throw new Error("registry response is malformed");
+      const keys: PublisherKeyRecord[] = [];
+      const optStr = (v: unknown) => (v === null || v === undefined ? null : typeof v === "string" ? v : undefined);
+      for (const k of value.keys.slice(0, 64) as unknown[]) {
+        if (!isObject(k) || typeof k.kid !== "string" || !KID.test(k.kid) || typeof k.publicKey !== "string") continue;
+        const raw = decodeBase64Url(k.publicKey);
+        if (!raw || raw.length !== 32) continue;
+        const validFrom = optStr(k.validFrom);
+        const validUntil = optStr(k.validUntil);
+        const revokedAt = optStr(k.revokedAt);
+        if (validFrom === undefined || validUntil === undefined || revokedAt === undefined) continue;
+        keys.push({ kid: k.kid, publicKey: k.publicKey, validFrom, validUntil, revokedAt });
+      }
+      return keys;
     },
   };
 }

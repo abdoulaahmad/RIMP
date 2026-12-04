@@ -77,6 +77,11 @@ export interface RimpOptions {
   allowUnsigned?: boolean;
   manifestUrl?: string;
   manifest?: unknown;
+  /**
+   * Optional container for the accessible action list and status announcements (FR-7).
+   * When omitted, both are inserted immediately after the video element.
+   */
+  actionsContainer?: HTMLElement;
   /** Clock, in milliseconds since the epoch. For tests. */
   now?: () => number;
   /** For tests. */
@@ -485,7 +490,9 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
 
-    video.after(overlay, status, panel);
+    video.after(overlay);
+    if (options.actionsContainer) options.actionsContainer.append(status, panel);
+    else overlay.after(status, panel);
     cleanup.push(() => {
       overlay.remove();
       status.remove();
@@ -603,6 +610,15 @@ export function attachRimp(video: HTMLVideoElement, options: RimpOptions): RimpP
     }
     view.addEventListener("resize", layout);
     cleanup.push(() => view.removeEventListener("resize", layout));
+    // Recompute hotspot geometry when the host makes the player container fullscreen (S5-10).
+    const onFullscreen = () => {
+      layout();
+      if (typeof view.requestAnimationFrame === "function") view.requestAnimationFrame(() => !destroyed && layout());
+    };
+    for (const type of ["fullscreenchange", "webkitfullscreenchange"]) {
+      doc.addEventListener(type, onFullscreen);
+      cleanup.push(() => doc.removeEventListener(type, onFullscreen));
+    }
     if (typeof view.ResizeObserver === "function") {
       const observer = new view.ResizeObserver(layout);
       observer.observe(video);

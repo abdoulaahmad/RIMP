@@ -1,0 +1,29 @@
+{
+  "name": "RIMP Player",
+  "short_name": "RIMP Player",
+  "description": "Local video player for Resilient Interactive Media Protocol (RIMP) videos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "video/mp4": [".mp4", ".m4v"],
+        "video/webm": [".webm"],
+        "video/quicktime": [".mov"],
+        "application/jose": [".jws"],
+        "application/octet-stream": [".rimp.jws"]
+      }
+    }
+  ]
+}

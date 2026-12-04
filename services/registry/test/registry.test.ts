@@ -45,6 +45,7 @@ describe("POST /v1/media (FR-27, TC-14, ST-11)", () => {
     const other = await makeKey();
     await admin.addPublisher(w.db, "other.test");
     await admin.addKey(w.db, "other.test", "k1", other.publicKey);
+    await w.db.query("UPDATE publisher_keys SET valid_from = '2026-11-28T00:00:00Z' WHERE publisher_id = 'other.test'");
     const theirToken = await admin.issueToken(w.db, "other.test");
     // A manifest for example.org, correctly signed by example.org, sent with other.test's token.
     const r = await w.register({}, theirToken);
@@ -111,6 +112,7 @@ describe("POST /v1/media (FR-27, TC-14, ST-11)", () => {
     const other = await makeKey();
     await admin.addPublisher(w.db, "other.test");
     await admin.addKey(w.db, "other.test", "k1", other.publicKey);
+    await w.db.query("UPDATE publisher_keys SET valid_from = '2026-11-28T00:00:00Z' WHERE publisher_id = 'other.test'");
     const theirToken = await admin.issueToken(w.db, "other.test");
     const r = await w.register({ manifest: { publisher: "other.test", revision: 2, interactions: [] }, signer: other }, theirToken);
     expect(r.status).toBe(403);

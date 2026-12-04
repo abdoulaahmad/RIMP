@@ -4,7 +4,7 @@ Purpose: state what the system defends against, how, and what it does not defend
 
 | Status | Version | Date |
 | --- | --- | --- |
-| Approved | 1.0 | 2026-11-28 |
+| Approved (updated for viewer-hosted local player TOFU) | 1.1 | 2026-12-04 |
 
 ## 1. What is protected
 
@@ -54,6 +54,15 @@ Trust comes from the host, not from the media, and not from the registry.
 - **Lookup privacy against the registry operator.** The operator can see which descriptors are queried. Owner-hosted registries and local matching reduce who learns what.
 - **Denial of interaction.** Anyone who can alter the video enough can stop recognition. The result is ordinary playback.
 
-## 6. Security testing
+## 6. Viewer-hosted local player (Trust-on-First-Sight)
 
-Each threat above has at least one test in the [test plan](../05-testing/test-plan.md), section 4. The substitution case (T1) is also part of the public demo.
+When a viewer opens a local video file directly in `apps/player`, there is no embedding website to supply a fixed trust policy — the viewer acts as their own host.
+
+- **Default rule unchanged for libraries:** `@rimp/web` and `@rimp/recovery` (`recover()`) remain strictly fail-closed on pinned keys. Embedded web hosts never accept unpinned publishers.
+- **Explicit viewer trust:** In `apps/player`, keys are stored locally in the viewer's browser (`Trusted publishers`) and can be imported offline from RIMP Studio snippets or pinned via an explicit Trust-on-First-Sight prompt.
+- **Discovery self-consistency check (`discoverCandidates`):** Before prompting a viewer, the player verifies that the candidate's envelope signature verifies under a non-revoked key advertised by the registry, that the fingerprint block matches the signed digest, and that the local video's frames align with the signed fingerprint. Unrelated videos and tampered candidates never trigger prompts.
+- **Residual risk & mitigations:** A malicious or compromised lookup registry can lie about which public key belongs to an unpinned domain on first sight. To mitigate this, the prompt explicitly warns that the key came from an untrusted directory, shows the domain, `kid`, SHA-256 key fingerprint, and plain-text action summary, defaults focus to **Ignore**, and pins the key upon acceptance so subsequent visits detect silent key swaps.
+
+## 7. Security testing
+
+Each threat above has at least one test in the [test plan](../05-testing/test-plan.md), section 4. The substitution case (T1) is also part of the public demo. Trust-on-First-Sight discovery, safe Ignore default, and offline sidecar isolation are covered in `packages/recovery/test/discover.test.ts` and `apps/player/e2e/player.spec.ts`.

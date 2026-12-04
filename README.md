@@ -265,7 +265,7 @@ Scene-boundary fine alignment runs in the background after hotspots are already 
 - **Closed public registry enrolment:** Publishers on the hosted demo registry are currently added by hand; domain-proof self-enrolment is designed but not yet built.
 - **Duplicate registrations:** Registering the same video twice under two separate `mediaId`s causes players to refuse the ambiguous match — publish a new `revision` instead.
 - **Unusual crops/off-centre pads:** A cropped or off-centre-padded copy of an original that already contained black margins will place regions inexactly.
-- **Not built yet:** On-device caching of recovered manifests, and native browser `<video>` fullscreen overlays (container fullscreen works).
+- **Not built yet:** On-device caching of recovered manifests, and native browser `<video>` fullscreen overlays (container fullscreen works, as used in `apps/player`).
 - **Decoder start-time differences:** Browsers disagree by up to ~280 ms on where some trimmed MP4s begin; each engine recovers accurately for its own timeline, so offsets must not be shared across players.
 
 ---
@@ -279,7 +279,8 @@ npm install
 
 npm run dev           # Demo player & recovery sandbox -> http://localhost:5173
 npm run dev:studio    # Visual authoring studio        -> http://localhost:5174
-npm run check         # TypeScript, ESLint, and 425 unit tests
+npm run dev:player    # Local video player (PWA)       -> http://localhost:5175
+npm run check         # TypeScript, ESLint, and 441 unit tests
 npm run test:e2e      # Playwright browser suite (Chrome, Firefox, WebKit)
 ```
 
@@ -308,6 +309,7 @@ STUDIO_ORIGINS=http://localhost:5174 npm run dev -w @rimp/registry
 | [`services/registry`](services/registry) | Fingerprint lookup & envelope registry over Postgres |
 | [`apps/demo`](apps/demo) | Live trailer & stripped-copy recovery demo site |
 | [`apps/studio`](apps/studio) | Browser-based visual authoring studio (Vue 3) |
+| [`apps/player`](apps/player) | Installable local PWA video player with hotspot timeline, container fullscreen & viewer trust manager |
 | [`tools/benchmark`](tools/benchmark) | Variant generator, threshold sweeps, and cross-browser decoder checks |
 | [`docs/`](docs/README.md) | Charter, requirements, architecture, [decision log](docs/03-design/decision-log.md), and [sprint records](docs/04-implementation/sprint-plan.md) |
 

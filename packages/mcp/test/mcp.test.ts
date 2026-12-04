@@ -57,6 +57,7 @@ beforeAll(async () => {
   writeFileSync(keyFile, JSON.stringify(jwk));
   w = await world();
   await admin.addKey(w.db, "example.org", "mcp-1", publicKey);
+  await w.db.query("UPDATE publisher_keys SET valid_from = '2026-11-28T00:00:00Z'");
   tokenFile = join(dir, "token");
   writeFileSync(tokenFile, w.token + "\n");
 });

@@ -15,9 +15,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "npm run test:e2e -w @rimp/demo && npm run test:e2e -w @rimp/studio",
+    "test:e2e": "npm run test:e2e -w @rimp/demo && npm run test:e2e -w @rimp/studio && npm run test:e2e -w @rimp/player",
     "dev": "npm run dev -w @rimp/demo",
     "dev:studio": "npm run dev -w @rimp/studio",
+    "dev:player": "npm run dev -w @rimp/player",
     "build": "npm run build -w @rimp/demo",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
